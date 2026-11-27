@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocal Vault</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+<!-- setup -->
+<section class="view" id="vSetup" hidden>
+  <div class="brand"><img src="icons/icon-48.png" alt="" width="32" height="32"><h1>Vocal Vault</h1></div>
+  <p class="lead" id="welcomeLead" hidden>Installed. Two quick steps: create your master password, then allow the microphone.</p>
+  <p class="mute">Your master password encrypts everything, on this device only. <strong>It can't be recovered</strong> — if you forget it, the vault is gone.</p>
+  <form id="fSetup" autocomplete="off">
+    <label for="sPw">Master password</label>
+    <input id="sPw" type="password" autocomplete="new-password" required>
+    <div class="meter"><i id="sMeter"></i></div><div class="hint" id="sHint">At least 10 characters. A short sentence works well.</div>
+    <label for="sPw2">Confirm master password</label>
+    <input id="sPw2" type="password" autocomplete="new-password" required>
+    <div class="err" id="sErr" role="alert"></div>
+    <button class="btn pri wide" id="sBtn">Create vault</button>
+  </form>
+  <div class="sep"></div>
+  <p class="small mute">Already use the Vocal Vault web app? Download a backup there (Settings → Backup), then restore it here.</p>
+  <button class="btn wide" data-import>Restore from backup file</button>
+</section>
+
+<!-- unlock -->
+<section class="view" id="vUnlock" hidden>
+  <div class="brand"><img src="icons/icon-48.png" alt="" width="32" height="32"><h1>Vault locked</h1></div>
+  <form id="fUnlock" autocomplete="off">
+    <label for="uPw">Master password</label>
+    <input id="uPw" type="password" autocomplete="current-password" required>
+    <div class="err" id="uErr" role="alert"></div>
+    <button class="btn pri wide" id="uBtn">Unlock</button>
+  </form>
+</section>
+
+<!-- microphone permission (tab only) -->
+<section class="view" id="vMic" hidden>
+  <div class="brand"><img src="icons/icon-48.png" alt="" width="32" height="32"><h1>Allow the microphone</h1></div>
+  <p class="mute">Chrome only lets extensions use the mic after you allow it once, here. You only say key names like “insta” — never passwords.</p>
+  <button class="btn pri wide" id="bMicAllow">Allow microphone</button>
+  <div class="err" id="micErr" role="alert"></div>
+  <div id="micDone" hidden>
+    <p class="ok">Microphone allowed.</p>
+    <p class="mute">Now go to any login page and press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>, then say the account's key name. Tip: pin Vocal Vault from the puzzle-piece menu in Chrome's toolbar.</p>
+    <button class="btn wide" id="bMicContinue">Open my vault</button>
+  </div>
+</section>
+
+<!-- main -->
+<section class="view" id="vMain" hidden>
+  <header class="top">
+    <div class="site" id="site" title="Current site"></div>
+    <button class="icon" id="bSettings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+    <button class="icon" id="bLock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+  </header>
+
+  <div class="stage">
+    <button class="orb" id="orb" aria-label="Talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <div class="status" id="status" aria-live="polite">Say a key name</div>
+    <div class="heard" id="heard"></div>
+    <button class="btn small-btn" id="bMicEnable" hidden>Enable microphone</button>
+  </div>
+  <form class="cmd" id="fCmd" autocomplete="off"><input id="cmd" placeholder="…or type a key name" aria-label="Type a key name"><button class="btn">Go</button></form>
+
+  <div class="card answer" id="answer" hidden></div>
+
+  <div id="siteBox" hidden>
+    <h2>For this site</h2>
+    <ul class="list" id="siteList"></ul>
+  </div>
+
+  <button class="btn wide" id="bShowAll">Show all accounts</button>
+  <div id="allBox">
+    <div class="listhead"><h2>All accounts <span class="mute" id="count"></span></h2><button class="btn pri small-btn" id="bAdd">+ Add</button></div>
+    <input type="search" id="search" placeholder="Search" aria-label="Search accounts">
+    <ul class="list" id="list"></ul>
+  </div>
+  <p class="foot mute">Shortcut: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> on any login page.</p>
+</section>
+
+<!-- confirm -->
+<section class="view" id="vConfirm" hidden>
+  <div class="warnicon" aria-hidden="true">!</div>
+  <h1 id="cTitle"></h1>
+  <p id="cText" class="mute"></p>
+  <button class="btn pri wide" id="cYes"></button>
+  <button class="btn wide" id="cCopy">Just copy the password</button>
+  <button class="btn ghost wide" id="cNo">Cancel</button>
+</section>
+
+<!-- add / edit -->
+<section class="view" id="vEdit" hidden>
+  <form id="fEntry" autocomplete="off">
+    <div class="rowhead"><h1 id="eTitle">Add account</h1><button type="button" class="btn ghost small-btn" id="eCancel">Cancel</button></div>
+    <label for="eService">Account / app</label><input id="eService" required maxlength="80" placeholder="Instagram">
+    <label for="eKey">Voice key name</label><input id="eKey" required maxlength="60" placeholder="insta"><div class="hint">What you'll say to get it.</div>
+    <label for="eAliases">Other ways you might say it <span class="mute">(optional)</span></label><input id="eAliases" maxlength="200" placeholder="gram, my photos">
+    <label for="eSites">Website</label><input id="eSites" maxlength="300" placeholder="instagram.com"><div class="hint">Autofill only happens on this site — protects you from fake (phishing) pages. Separate several with commas.</div>
+    <label for="eUser">Username / email</label><input id="eUser" maxlength="200">
+    <label for="ePw">Password</label>
+    <div class="inline"><input id="ePw" type="password" required maxlength="500" autocomplete="new-password"><button type="button" class="btn small-btn" id="eShow">Show</button><button type="button" class="btn small-btn" id="eGen">New</button></div>
+    <div class="meter"><i id="eMeter"></i></div><div class="hint" id="eHint"></div>
+    <label for="eNotes">Notes <span class="mute">(optional)</span></label><textarea id="eNotes" maxlength="2000"></textarea>
+    <div class="err" id="eErr" role="alert"></div>
+    <div class="actions"><button type="button" class="btn danger" id="eDel" hidden>Delete</button><span class="sp"></span><button class="btn pri">Save</button></div>
+  </form>
+</section>
+
+<!-- settings -->
+<section class="view" id="vSettings" hidden>
+  <div class="rowhead"><h1>Settings</h1><button class="btn ghost small-btn" id="bSetBack">Done</button></div>
+  <div class="switch"><span>Start listening when opened</span><input type="checkbox" id="pListen"></div>
+  <label for="pLock">Auto-lock after</label>
+  <select id="pLock"><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="60">1 hour</option><option value="240">4 hours</option></select>
+  <div class="hint">The vault also locks when you close Chrome.</div>
+  <label for="pLang">Voice language</label>
+  <select id="pLang">
+    <option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="en-IN">English (India / Pakistan)</option>
+    <option value="ur-PK">Urdu</option><option value="hi-IN">Hindi</option><option value="ar-SA">Arabic</option>
+    <option value="es-ES">Spanish</option><option value="fr-FR">French</option><option value="de-DE">German</option>
+  </select>
+  <button class="btn wide" id="bShortcut">Change keyboard shortcut</button>
+
+  <details><summary>Backup &amp; restore</summary>
+    <p class="small mute">The backup stays encrypted with your master password. It also works in the Vocal Vault web app.</p>
+    <button class="btn wide" id="bExport">Download encrypted backup</button>
+    <div id="importBox">
+      <label for="iFile">Merge a backup into this vault</label>
+      <input type="file" id="iFile" accept=".json,application/json">
+      <label for="iPw">That backup's master password</label><input type="password" id="iPw">
+      <div class="err" id="iErr" role="alert"></div>
+      <button class="btn wide" id="bImport">Merge backup</button>
+    </div>
+    <button class="btn wide" data-import id="bImportTab">Restore or merge a backup…</button>
+  </details>
+  <details><summary>Change master password</summary>
+    <form id="fChange" autocomplete="off">
+      <label for="cOld">Current</label><input id="cOld" type="password" required>
+      <label for="cNew">New</label><input id="cNew" type="password" required>
+      <label for="cNew2">Confirm new</label><input id="cNew2" type="password" required>
+      <div class="err" id="cErr" role="alert"></div>
+      <button class="btn pri wide">Change password</button>
+    </form>
+  </details>
+  <details><summary>Erase vault</summary>
+    <p class="small mute">Deletes every saved password in this browser. Type ERASE to confirm.</p>
+    <div class="inline"><input id="wConfirm" placeholder="ERASE"><button class="btn danger" id="bWipe">Erase</button></div>
+  </details>
+  <p class="foot mute">Vocal Vault <span id="ver"></span> · Encrypted with AES-256-GCM, PBKDF2-SHA256 600k. Nothing leaves your device; Chrome's speech service receives only what you say.</p>
+</section>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="core.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
