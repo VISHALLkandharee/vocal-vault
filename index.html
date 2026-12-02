@@ -41,6 +41,13 @@ h2{font-size:20px}
 .btn.danger{color:var(--bad)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+html{-webkit-tap-highlight-color:transparent}
+button,.chip,.item{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.orb{-webkit-user-select:none;user-select:none;outline:none;-webkit-touch-callout:none;transition:transform .12s ease}
+.orb:active{transform:scale(.95)}
+.orb:focus:not(:focus-visible){outline:none}
+.orb:focus-visible{outline:none;box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--acc),0 18px 50px -12px rgba(255,90,54,.55)}
+@media (prefers-reduced-motion:reduce){.orb{transition:none}.orb:active{transform:none}}
 input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:16px}
 textarea{min-height:80px;resize:vertical}
 label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
@@ -75,7 +82,8 @@ background:radial-gradient(circle at 35% 30%,#ff8a6b,var(--acc) 55%,#b8300f);col
 .orb.busy{filter:saturate(.6)}
 @keyframes ring{from{transform:scale(.9);opacity:.7}to{transform:scale(1.35);opacity:0}}
 @media (prefers-reduced-motion:reduce){.orb.on::before{animation:none;opacity:.6}.orb.on::after{animation:none}}
-.status{font-size:20px;font-weight:600;margin-top:22px;min-height:1.5em}
+.status{font-size:20px;font-weight:600;margin-top:22px;min-height:1.5em;max-width:460px;text-wrap:balance}
+.status.long{font-size:15px;font-weight:500;line-height:1.45;color:var(--mute)}
 .heard{color:var(--mute);min-height:1.5em;margin-top:4px;overflow-wrap:anywhere}
 .try{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 .chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
@@ -136,7 +144,7 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
 <!-- setup -->
 <section id="scrSetup" class="gate hidden"><div class="card">
   <div class="brand"><div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h1>Vocal Vault</h1></div>
-  <p class="mute">Create a master password. It encrypts every password you save, on this device only. <strong>It cannot be recovered</strong> — if you forget it, the vault is gone.</p>
+  <p class="mute" id="setupIntro">Create a master password. It encrypts every password you save, on this device only. <strong>It cannot be recovered</strong> — if you forget it, the vault is gone.</p>
   <form id="fSetup" autocomplete="off">
     <label for="sPw">Master password</label>
     <input id="sPw" type="password" autocomplete="new-password" required minlength="10">
@@ -147,7 +155,7 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
     <div class="err" id="sErr" role="alert"></div>
     <button class="btn pri" style="width:100%;margin-top:8px" id="sBtn">Create vault</button>
   </form>
-  <details class="sec" style="margin-top:14px;border:0;padding:0" id="setupSignIn"><summary class="small mute">I already have an account — sign in</summary>
+  <details class="sec" style="margin-top:14px;border:0;padding:0" id="setupSignIn"><summary class="small mute" id="siSummary">I already have an account — sign in</summary>
     <form id="fSetupIn" autocomplete="off">
       <label for="siEmail">Email</label><input id="siEmail" type="email" autocomplete="email" required>
       <label for="siPw">Master password</label><input id="siPw" type="password" autocomplete="current-password" required>
@@ -155,7 +163,7 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
       <button class="btn pri" style="width:100%;margin-top:8px" id="siBtn">Sign in and download my vault</button>
     </form>
   </details>
-  <details class="sec" style="margin-top:4px;border:0;padding:0"><summary class="small mute">Restore from a backup file instead</summary>
+  <details class="sec" style="margin-top:4px;border:0;padding:0" id="setupRestore"><summary class="small mute">Restore from a backup file instead</summary>
     <input type="file" id="sImport" accept="application/json,.json" style="margin-top:8px">
     <p class="hint">Unlock it with the master password it was created with.</p>
   </details>
@@ -314,14 +322,14 @@ function colorFor(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>
 function show(id){for(const s of ['#scrUnsupported','#scrSetup','#scrUnlock','#scrApp'])$(s).classList.toggle('hidden',s!==id)}
 
 /* ---------- prefs (not secret) ---------- */
-const prefs=Object.assign({lang:navigator.language&&/^(en|ur|hi|ar|es|fr|de)/.test(navigator.language)?navigator.language:'en-US',lock:5,speak:true,read:false,auto:true},(()=>{try{return JSON.parse(lsGet(PREFS))||{}}catch{return{}}})());
+const prefs=Object.assign({lang:navigator.language&&/^(en|ur|hi|ar|es|fr|de)/.test(navigator.language)?navigator.language:'en-US',lock:15,speak:true,read:false,auto:true},(()=>{try{return JSON.parse(lsGet(PREFS))||{}}catch{return{}}})());
 function savePrefs(){try{lsSet(PREFS,JSON.stringify(prefs))}catch{}}
 
 /* ---------- crypto ---------- */
 let key=null,salt=null,iter=ITER,vault=null;
-async function deriveKey(pw,s,it){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function deriveKey(pw,s,it){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
 async function sealWith(k,s,it,data){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,te.encode(JSON.stringify(data)));return{app:'vocal-vault',v:1,kdf:'PBKDF2-SHA256',iter:it,salt:b64(s),iv:b64(iv),ct:b64(ct)}}
-async function persist(){vault.updated=Date.now();lsSet(STORE,JSON.stringify(await sealWith(key,salt,iter,vault)));scheduleSync()}
+async function persist(){vault.updated=Date.now();lsSet(STORE,JSON.stringify(await sealWith(key,salt,iter,vault)));saveSess();scheduleSync()}
 async function openBlob(blob,pw){
   if(!blob||blob.app!=='vocal-vault'||!blob.salt||!blob.iv||!blob.ct)throw new Error('format');
   const s=unb64(blob.salt),k=await deriveKey(pw,s,blob.iter||ITER);
@@ -412,7 +420,7 @@ function renderAnswer(e,others){
   if(e.notes)$('#aNotes').textContent=e.notes;
   clearTimeout(revealT);
 }
-function setStatus(t,heard){$('#status').textContent=t;if(heard!==undefined)$('#heard').textContent=heard}
+function setStatus(t,heard){const s=$('#status');s.textContent=t;s.classList.toggle('long',String(t).length>42);if(heard!==undefined)$('#heard').textContent=heard}
 
 /* ---------- command handling ---------- */
 async function handle(text,alts){
@@ -446,7 +454,7 @@ function listen(){
   rec.onstart=()=>{listening=true;$('#orb').classList.add('on');setStatus('Listening…','')};
   rec.onresult=ev=>{let txt='';for(const r of ev.results)txt+=r[0].transcript;$('#heard').textContent='“'+txt.trim()+'”';
     const last=ev.results[ev.results.length-1];if(last.isFinal&&!done){done=true;const alts=[...last].map(a=>a.transcript);handle(txt,[txt,...alts])}};
-  rec.onerror=ev=>{const m={'not-allowed':'Microphone blocked — allow it in the address bar','service-not-allowed':'Speech service unavailable — type instead','no-speech':'Didn\u2019t hear anything — try again','audio-capture':'No microphone found','network':'Speech service needs a connection — type instead'}[ev.error]||('Voice error: '+ev.error);setStatus(m)};
+  rec.onerror=ev=>{const m={'not-allowed':micHelp(),'service-not-allowed':'Speech service unavailable — type instead','no-speech':'Didn\u2019t hear anything — try again','audio-capture':'No microphone found','network':'Speech service needs a connection — type instead'}[ev.error]||('Voice error: '+ev.error);setStatus(m)};
   rec.onend=()=>{listening=false;$('#orb').classList.remove('on');if(!done&&$('#status').textContent==='Listening…')setStatus('Tap and say a key name')};
   try{rec.start()}catch{setStatus('Couldn\u2019t start the microphone')}
 }
@@ -520,17 +528,24 @@ document.addEventListener('keydown',ev=>{
 
 /* ---------- lock / unlock ---------- */
 let lastAct=Date.now();
-['pointerdown','keydown','input'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now()},{passive:true}));
+/* the unlocked key survives reloads in this tab only (sessionStorage), and only until auto-lock */
+const SESS='vv.sess.v1';
+async function saveSess(){if(!key)return;try{const raw=b64(await crypto.subtle.exportKey('raw',key));sessionStorage.setItem(SESS,JSON.stringify({k:raw,salt:b64(salt),iter,last:Date.now()}))}catch{}}
+function touchSess(){try{const s=JSON.parse(sessionStorage.getItem(SESS));if(s){s.last=Date.now();sessionStorage.setItem(SESS,JSON.stringify(s))}}catch{}}
+function dropSess(){try{sessionStorage.removeItem(SESS)}catch{}}
+let lastTouch=0;
+['pointerdown','keydown','input'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now();if(vault&&lastAct-lastTouch>15000){lastTouch=lastAct;touchSess()}},{passive:true}));
 setInterval(()=>{if(vault&&Date.now()-lastAct>prefs.lock*60000)lock(true)},10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vault&&Date.now()-lastAct>prefs.lock*60000)lock(true)});
 function lock(auto){
   try{rec&&rec.abort()}catch{}
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
-  key=null;vault=null;current=null;
+  key=null;vault=null;current=null;dropSess();
   $('#list').innerHTML='';$('#answer').innerHTML='';$('#answer').classList.add('hidden');$('#heard').textContent='';
   $('#uPw').value='';$('#uErr').textContent=auto?'Locked after inactivity.':'';
   show('#scrUnlock');setTimeout(()=>$('#uPw').focus(),50);
 }
-function enterApp(){show('#scrApp');syncNow();renderList();renderAnswer(null);setStatus(SR?'Tap and say a key name':'Type a key name below','');lastAct=Date.now();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}}
+function enterApp(){show('#scrApp');saveSess();syncNow();renderList();renderAnswer(null);setStatus(SR?'Tap and say a key name':'Type a key name below','');lastAct=Date.now();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}}
 function failState(){try{return JSON.parse(lsGet(FAIL))||{n:0,until:0}}catch{return{n:0,until:0}}}
 function setFail(f){try{lsSet(FAIL,JSON.stringify(f))}catch{}}
 
@@ -616,7 +631,7 @@ async function connectAccount(create){
   const btn=create?$('#bCreate'):$('#bSignIn'),label=btn.textContent;$('#bCreate').disabled=$('#bSignIn').disabled=true;btn.textContent='Working…';
   try{
     const r=await VVSync.connect({email,masterPw:pw,create,local:{key,salt,iter,data:vault}});
-    key=r.key;salt=r.salt;iter=r.iter;vault=r.data;lsSet(STORE,JSON.stringify(r.blob));setAccount(r.session);lsDel(SYNCST);
+    key=r.key;salt=r.salt;iter=r.iter;vault=r.data;lsSet(STORE,JSON.stringify(r.blob));setAccount(r.session);lsDel(SYNCST);saveSess();
     $('#aPw').value='';renderList();toast(r.created?'Account created — your 14-day Pro trial has started':'Signed in — vault synced');
     await syncNow();renderAccount();
   }catch(e){err.textContent=errMsg(e)}
@@ -638,6 +653,20 @@ $('#fSetupIn').addEventListener('submit',async ev=>{
   }catch(e){$('#siErr').textContent=errMsg(e)}
   finally{$('#siBtn').disabled=false;$('#siBtn').textContent='Sign in and download my vault'}
 });
+
+$('#setupSignIn').addEventListener('toggle',()=>{
+  const on=$('#setupSignIn').open;
+  for(const id of ['#fSetup','#setupIntro','#setupRestore'])$(id).classList.toggle('hidden',on);
+  $('#siSummary').textContent=on?'\u2190 Create a new vault instead':'I already have an account \u2014 sign in';
+  if(on)setTimeout(()=>$('#siEmail').focus(),50);
+});
+function micHelp(){
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),android=/Android/.test(ua),app=matchMedia('(display-mode: standalone)').matches;
+  if(ios)return 'Microphone blocked. Open iPhone Settings \u2192 Safari \u2192 Microphone \u2192 Allow, then reopen this page.';
+  if(android&&app)return 'Microphone blocked. Long-press the Vocal Vault icon \u2192 App info \u2192 Permissions \u2192 Microphone \u2192 Allow.';
+  if(android)return 'Microphone blocked. Tap the icon left of the address bar \u2192 Permissions \u2192 Microphone \u2192 Allow, then reload.';
+  return 'Microphone blocked. Click the icon left of the address bar \u2192 Microphone \u2192 Allow, then reload.';
+}
 
 /* ---------- settings ---------- */
 $('#bSettings').onclick=()=>{$('#pLang').value=prefs.lang;if(!$('#pLang').value)$('#pLang').value='en-US';$('#pLock').value=String(prefs.lock);$('#pSpeak').checked=prefs.speak;$('#pRead').checked=prefs.read;$('#pAuto').checked=prefs.auto;for(const id of ['#cErr','#iErr','#aErr'])$(id).textContent='';renderAccount();$('#dSet').showModal()};
@@ -689,7 +718,15 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('l
   let ok=!!(window.isSecureContext&&crypto&&crypto.subtle);
   try{localStorage.setItem('vv.t','1');localStorage.removeItem('vv.t')}catch{ok=false}
   if(!ok){show('#scrUnsupported');return}
-  if(lsGet(STORE)){show('#scrUnlock');if(lsGet(NOTICE)==='pwchanged')$('#uErr').textContent='Your master password was changed on another device. Enter the new one.'}else show('#scrSetup');
+  if(lsGet(STORE)){
+    // still within the auto-lock window in this tab? reopen without asking for the password
+    let s=null;try{s=JSON.parse(sessionStorage.getItem(SESS))}catch{}
+    if(s&&Date.now()-s.last<prefs.lock*60000){
+      (async()=>{try{key=await crypto.subtle.importKey('raw',unb64(s.k),{name:'AES-GCM'},true,['encrypt','decrypt']);salt=unb64(s.salt);iter=s.iter;
+        vault=(await VV.openWithKey(JSON.parse(lsGet(STORE)),key));lastAct=Date.now();enterApp()}catch{dropSess();key=null;vault=null;show('#scrUnlock')}})();
+      return;
+    }
+    dropSess();show('#scrUnlock');if(lsGet(NOTICE)==='pwchanged')$('#uErr').textContent='Your master password was changed on another device. Enter the new one.'}else show('#scrSetup');
   setTimeout(()=>{const v=document.querySelector('section:not(.hidden) input');v&&v.focus()},50);
 })();
 }
