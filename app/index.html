@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://qffxuparxtkswyylitmo.supabase.co; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ff5a36">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vocal Vault">
+<title>Vocal Vault</title>
+<style>
+/* VOICE: calm, precise, trustworthy — a security tool that talks back.
+   IDEA: a recorder's red "rec" light: speak a key name, the vault answers.
+   PICTURE: the big mic orb is the hero; the answer card sits right under it.
+   COLOUR and TYPE: deep green-black / paper white, one signal red accent; system grotesk.
+   LAYOUT: one column — orb, answer, vault list. Stacks cleanly to 360px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f2,#0e1210);--card:light-dark(#ffffff,#161c19);--card2:light-dark(#eef0ec,#1d2420);
+--ink:light-dark(#121614,#eef2ef);--mute:light-dark(#5b645f,#93a098);--line:light-dark(#dde2dd,#28322d);
+--acc:#ff5a36;--acc2:light-dark(#d93d1b,#ff7a5c);--ok:light-dark(#137a52,#3fcf95);--warn:light-dark(#9a6200,#f0b23c);--bad:light-dark(#c62f22,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 64px}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.02em}
+h2{font-size:20px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.pri:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+html{-webkit-tap-highlight-color:transparent}
+button,.chip,.item{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.orb{-webkit-user-select:none;user-select:none;outline:none;-webkit-touch-callout:none;transition:transform .12s ease}
+.orb:active{transform:scale(.95)}
+.orb:focus:not(:focus-visible){outline:none}
+.orb:focus-visible{outline:none;box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--acc),0 18px 50px -12px rgba(255,90,54,.55)}
+@media (prefers-reduced-motion:reduce){.orb{transition:none}.orb:active{transform:none}}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:16px}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+.err{color:var(--bad);font-size:14px;min-height:1.4em;margin-top:8px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.inline{display:flex;gap:8px;align-items:center}
+.inline>input{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.hidden{display:none!important}
+
+/* gate screens */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.gate .card{width:100%;max-width:440px;padding:28px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--acc);display:grid;place-items:center;flex:none}
+.meter{height:6px;border-radius:6px;background:var(--card2);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;width:0;transition:width .2s;background:var(--bad)}
+
+/* header */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+header.top .brand{margin:0}
+header.top .acts{display:flex;gap:8px}
+
+/* orb */
+.stage{display:grid;justify-items:center;text-align:center;padding:28px 0 8px}
+.orb{position:relative;width:min(200px,52vw);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;
+background:radial-gradient(circle at 35% 30%,#ff8a6b,var(--acc) 55%,#b8300f);color:#fff;box-shadow:0 18px 50px -12px rgba(255,90,54,.55),inset 0 -10px 30px rgba(0,0,0,.25);display:grid;place-items:center}
+.orb svg{width:34%;height:34%}
+.orb::before,.orb::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid var(--acc);opacity:0}
+.orb.on::before{animation:ring 1.6s ease-out infinite}.orb.on::after{animation:ring 1.6s ease-out .8s infinite}
+.orb.busy{filter:saturate(.6)}
+@keyframes ring{from{transform:scale(.9);opacity:.7}to{transform:scale(1.35);opacity:0}}
+@media (prefers-reduced-motion:reduce){.orb.on::before{animation:none;opacity:.6}.orb.on::after{animation:none}}
+.status{font-size:20px;font-weight:600;margin-top:22px;min-height:1.5em;max-width:460px;text-wrap:balance}
+.status.long{font-size:15px;font-weight:500;line-height:1.45;color:var(--mute)}
+.heard{color:var(--mute);min-height:1.5em;margin-top:4px;overflow-wrap:anywhere}
+.try{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chip:hover{border-color:var(--acc)}
+form.cmd{display:flex;gap:8px;margin-top:20px;width:100%;max-width:520px}
+form.cmd input{flex:1}
+
+/* answer */
+.answer{margin-top:20px;border-color:var(--acc);border-width:2px}
+.ans-head{display:flex;align-items:center;gap:14px}
+.av{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:18px}
+.field{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.ans-head+.field{margin-top:14px}
+.field .k{width:90px;flex:none;font-size:14px;color:var(--mute)}
+.field .v{flex:1;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px}
+.field .btn{min-height:40px;padding:0 12px}
+.alts{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* list */
+.listhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:36px 0 12px;flex-wrap:wrap}
+.search{margin-bottom:12px}
+ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);cursor:pointer}
+.item:hover{border-color:var(--mute)}
+.item .meta{flex:1;min-width:0}
+.item .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--mute);margin-left:6px;vertical-align:1px}
+.tag.w{color:var(--warn)}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
+.item .btn{min-height:40px;padding:0 12px}
+
+/* dialogs */
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog form,dialog .dbody{padding:22px}
+.dfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+.dfoot .sp{flex:1}
+details.sec{border-top:1px solid var(--line);padding:14px 0}
+details.sec summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}
+.switch input{width:22px;height:22px;min-height:0;flex:none}
+.switch span{font-weight:600;font-size:15px}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;max-width:calc(100vw - 32px);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.field .k{width:70px}header.top .acts .lbl{display:none}}
+</style>
+</head>
+<body>
+
+<!-- unsupported -->
+<section id="scrUnsupported" class="gate hidden"><div class="card">
+  <h2>Can't run here</h2>
+  <p class="mute">Vocal Vault needs a secure browser context (https://, localhost, or a file opened in Chrome/Edge/Safari/Firefox) and working local storage. Open it from a local server (<code>npx serve</code>) or your deployed https URL.</p>
+</div></section>
+
+<!-- setup -->
+<section id="scrSetup" class="gate hidden"><div class="card">
+  <div class="brand"><div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h1>Vocal Vault</h1></div>
+  <p class="mute" id="setupIntro">Create a master password. It encrypts every password you save, on this device only. <strong>It cannot be recovered</strong> — if you forget it, the vault is gone.</p>
+  <form id="fSetup" autocomplete="off">
+    <label for="sPw">Master password</label>
+    <input id="sPw" type="password" autocomplete="new-password" required minlength="10">
+    <div class="meter"><i id="sMeter"></i></div>
+    <div class="hint" id="sHint">At least 10 characters. A short sentence works well.</div>
+    <label for="sPw2">Confirm master password</label>
+    <input id="sPw2" type="password" autocomplete="new-password" required>
+    <div class="err" id="sErr" role="alert"></div>
+    <button class="btn pri" style="width:100%;margin-top:8px" id="sBtn">Create vault</button>
+  </form>
+  <details class="sec" style="margin-top:14px;border:0;padding:0" id="setupSignIn"><summary class="small mute" id="siSummary">I already have an account — sign in</summary>
+    <form id="fSetupIn" autocomplete="off">
+      <label for="siEmail">Email</label><input id="siEmail" type="email" autocomplete="email" required>
+      <label for="siPw">Master password</label><input id="siPw" type="password" autocomplete="current-password" required>
+      <div class="err" id="siErr" role="alert"></div>
+      <button class="btn pri" style="width:100%;margin-top:8px" id="siBtn">Sign in and download my vault</button>
+    </form>
+  </details>
+  <details class="sec" style="margin-top:4px;border:0;padding:0" id="setupRestore"><summary class="small mute">Restore from a backup file instead</summary>
+    <input type="file" id="sImport" accept="application/json,.json" style="margin-top:8px">
+    <p class="hint">Unlock it with the master password it was created with.</p>
+  </details>
+</div></section>
+
+<!-- unlock -->
+<section id="scrUnlock" class="gate hidden"><div class="card">
+  <div class="brand"><div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h1>Vault locked</h1></div>
+  <form id="fUnlock" autocomplete="off">
+    <label for="uPw">Master password</label>
+    <input id="uPw" type="password" autocomplete="current-password" required autofocus>
+    <div class="err" id="uErr" role="alert"></div>
+    <button class="btn pri" style="width:100%;margin-top:8px" id="uBtn">Unlock</button>
+  </form>
+</div></section>
+
+<!-- app -->
+<main id="scrApp" class="hidden"><div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><strong style="font-size:18px">Vocal Vault</strong></div>
+    <div class="acts">
+      <button class="btn ghost" id="bSettings" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Settings</span></button>
+      <button class="btn hidden" id="bInstall">Install app</button>
+      <button class="btn" id="bLock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="lbl">Lock</span></button>
+    </div>
+  </header>
+
+  <section class="stage">
+    <button class="orb" id="orb" aria-label="Tap and say a key name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <div class="status" id="status" aria-live="polite">Tap and say a key name</div>
+    <div class="heard" id="heard"></div>
+    <div class="try" id="try"></div>
+    <form class="cmd" id="fCmd" autocomplete="off">
+      <input id="cmd" placeholder="…or type: “insta”, “add netflix”, “lock”" aria-label="Type a command">
+      <button class="btn">Go</button>
+    </form>
+  </section>
+
+  <section id="answer" class="card answer hidden" aria-live="polite"></section>
+
+  <div class="listhead">
+    <h2>Saved accounts <span class="mute" id="count" style="font-weight:400"></span></h2>
+    <button class="btn pri" id="bAdd">+ Add account</button>
+  </div>
+  <input class="search" id="search" type="search" placeholder="Search accounts" aria-label="Search accounts">
+  <ul class="list" id="list"></ul>
+
+  <footer class="note">
+    Encrypted with AES-256-GCM; key derived from your master password with PBKDF2-SHA256 (600,000 rounds). Your passwords are encrypted on this device before anything is synced, so the server only ever stores scrambled data. Chrome and Edge send your <em>spoken audio</em> to their speech service to turn it into text, so you only ever say the key name, never the password. Auto-locks after inactivity; copied passwords are cleared from the clipboard after 30 seconds. Press <kbd>V</kbd> to talk, <kbd>/</kbd> to type.
+  </footer>
+</div></main>
+
+<!-- entry dialog -->
+<dialog id="dEntry">
+  <form id="fEntry" autocomplete="off">
+    <h2 id="eTitle">Add account</h2>
+    <div class="row2">
+      <div><label for="eService">Account / app</label><input id="eService" required placeholder="Instagram" maxlength="80"></div>
+      <div><label for="eKey">Voice key name</label><input id="eKey" required placeholder="insta" maxlength="60"><div class="hint">What you'll say to get it.</div></div>
+    </div>
+    <label for="eAliases">Other ways you might say it <span class="mute" style="font-weight:400">(optional, comma-separated)</span></label>
+    <input id="eAliases" placeholder="gram, my photos" maxlength="200">
+    <label for="eUser">Username / email</label>
+    <input id="eUser" maxlength="200" autocomplete="off">
+    <label for="ePw">Password</label>
+    <div class="inline"><input id="ePw" type="password" required maxlength="500" autocomplete="new-password"><button type="button" class="btn" id="eShow">Show</button><button type="button" class="btn" id="eGen">Generate</button></div>
+    <div class="meter"><i id="eMeter"></i></div><div class="hint" id="eHint"></div>
+    <label for="eNotes">Notes <span class="mute" style="font-weight:400">(optional — e.g. recovery codes)</span></label>
+    <textarea id="eNotes" maxlength="2000"></textarea>
+    <div class="err" id="eErr" role="alert"></div>
+    <div class="dfoot"><button type="button" class="btn danger hidden" id="eDel">Delete</button><span class="sp"></span><button type="button" class="btn" id="eCancel">Cancel</button><button class="btn pri">Save</button></div>
+  </form>
+</dialog>
+
+<!-- settings dialog -->
+<dialog id="dSet"><div class="dbody">
+  <h2>Settings</h2>
+  <details class="sec" id="acctBox" open style="border-top:0"><summary>Account &amp; sync</summary>
+    <div id="acctOut">
+      <p class="small mute">Use your vault on every device. Everything is encrypted here before upload, so nobody else can read it, including us.</p>
+      <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" maxlength="200">
+      <label for="aPw">Master password</label><input id="aPw" type="password" autocomplete="current-password">
+      <div class="hint">Your account uses your master password. The server only receives a scrambled version of it.</div>
+      <div class="err" id="aErr" role="alert"></div>
+      <div class="row2" style="margin-top:8px"><button class="btn pri" id="bCreate">Create account</button><button class="btn" id="bSignIn">Sign in</button></div>
+    </div>
+    <div id="acctIn" class="hidden">
+      <p style="margin:8px 0 2px"><strong id="aWho"></strong><br><span class="small mute" id="aPlan"></span></p>
+      <p class="small mute" id="aSync" style="margin:4px 0"></p>
+      <button class="btn pri hidden" style="width:100%;margin-bottom:8px" id="bUpgrade">Upgrade to Pro — from $2/month</button>
+      <button class="btn hidden" style="width:100%;margin-bottom:8px" id="bManage">Manage subscription</button>
+      <div class="row2"><button class="btn" id="bSyncNow">Sync now</button><button class="btn" id="bSignOut">Sign out</button></div>
+      <button class="btn ghost danger" style="width:100%;margin-top:6px" id="bDelAcct">Delete account and cloud copy</button>
+    </div>
+  </details>
+  <label for="pLang">Voice language</label>
+  <select id="pLang">
+    <option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="en-IN">English (India / Pakistan)</option>
+    <option value="ur-PK">Urdu (Pakistan)</option><option value="hi-IN">Hindi</option><option value="ar-SA">Arabic</option>
+    <option value="es-ES">Spanish</option><option value="fr-FR">French</option><option value="de-DE">German</option>
+  </select>
+  <label for="pLock">Auto-lock after</label>
+  <select id="pLock"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select>
+  <div class="switch"><span>Spoken replies (“Found Instagram, copied”)</span><input type="checkbox" id="pSpeak"></div>
+  <div class="switch"><div><span>Read passwords aloud</span><div class="hint">Off by default. Anyone nearby — or any recording device — will hear it.</div></div><input type="checkbox" id="pRead"></div>
+  <div class="switch"><span>Copy automatically when found</span><input type="checkbox" id="pAuto"></div>
+
+  <details class="sec"><summary>Change master password</summary>
+    <form id="fChange" autocomplete="off">
+      <label for="cOld">Current master password</label><input id="cOld" type="password" required>
+      <label for="cNew">New master password</label><input id="cNew" type="password" required minlength="10">
+      <label for="cNew2">Confirm new</label><input id="cNew2" type="password" required>
+      <div class="err" id="cErr" role="alert"></div>
+      <button class="btn pri" style="margin-top:8px">Change password</button>
+    </form>
+  </details>
+  <details class="sec"><summary>Backup &amp; restore</summary>
+    <p class="small mute">The backup file stays encrypted with your master password. Keep it somewhere safe (USB drive, your cloud drive).</p>
+    <button class="btn" id="bExport">Download encrypted backup</button>
+    <label for="iFile">Merge a backup into this vault</label>
+    <input type="file" id="iFile" accept="application/json,.json">
+    <label for="iPw">That backup's master password</label>
+    <input id="iPw" type="password">
+    <div class="err" id="iErr" role="alert"></div>
+    <button class="btn" id="bImport">Merge backup</button>
+  </details>
+  <details class="sec"><summary>Erase vault</summary>
+    <p class="small mute">Deletes every saved password on this device. Type ERASE to confirm.</p>
+    <div class="inline"><input id="wConfirm" placeholder="ERASE"><button class="btn danger" id="bWipe">Erase</button></div>
+  </details>
+  <div class="dfoot"><button class="btn pri" id="bSetClose">Done</button></div>
+</div></dialog>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s);
+const te=new TextEncoder(),td=new TextDecoder();
+const STORE='vv.vault.v1',PREFS='vv.prefs.v1',FAIL='vv.fail.v1';
+const ITER=600000;
+const COLORS=['#e4572e','#2e86ab','#7b2cbf','#1b998b','#c2410c','#4361ee','#b5179e','#2a9d8f','#d00000','#3a5a40'];
+
+/* ---------- utils ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function randInt(n){const lim=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
+function uid(){return crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function lsGet(k){try{return localStorage.getItem(k)}catch{return null}}
+function lsSet(k,v){localStorage.setItem(k,v)}
+function lsDel(k){try{localStorage.removeItem(k)}catch{}}
+let toastT;function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),ms)}
+function colorFor(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]}
+function show(id){for(const s of ['#scrUnsupported','#scrSetup','#scrUnlock','#scrApp'])$(s).classList.toggle('hidden',s!==id)}
+
+/* ---------- prefs (not secret) ---------- */
+const prefs=Object.assign({lang:navigator.language&&/^(en|ur|hi|ar|es|fr|de)/.test(navigator.language)?navigator.language:'en-US',lock:15,speak:true,read:false,auto:true},(()=>{try{return JSON.parse(lsGet(PREFS))||{}}catch{return{}}})());
+function savePrefs(){try{lsSet(PREFS,JSON.stringify(prefs))}catch{}}
+
+/* ---------- crypto ---------- */
+let key=null,salt=null,iter=ITER,vault=null;
+async function deriveKey(pw,s,it){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
+async function sealWith(k,s,it,data){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,te.encode(JSON.stringify(data)));return{app:'vocal-vault',v:1,kdf:'PBKDF2-SHA256',iter:it,salt:b64(s),iv:b64(iv),ct:b64(ct)}}
+async function persist(){vault.updated=Date.now();lsSet(STORE,JSON.stringify(await sealWith(key,salt,iter,vault)));saveSess();scheduleSync()}
+async function openBlob(blob,pw){
+  if(!blob||blob.app!=='vocal-vault'||!blob.salt||!blob.iv||!blob.ct)throw new Error('format');
+  const s=unb64(blob.salt),k=await deriveKey(pw,s,blob.iter||ITER);
+  let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(blob.iv)},k,unb64(blob.ct))}catch{throw new Error('password')}
+  const data=JSON.parse(td.decode(pt));if(!Array.isArray(data.entries))throw new Error('format');
+  return{k,s,iter:blob.iter||ITER,data};
+}
+
+/* ---------- voice matching ---------- */
+const NUM={zero:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10'};
+const STOP=new Set('a an the my me i im please hey hi ok okay give show tell get find what whats is are for of to password passwords passcode pass pin key account accounts login log in open copy fetch bring need want can you could would read say do my mine this that number code'.split(' '));
+function norm(s){return String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean).map(w=>NUM[w]||w).join(' ')}
+function core(s){return norm(s).split(' ').filter(t=>t&&!STOP.has(t))}
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i),c=new Array(n+1);for(let i=1;i<=m;i++){c[0]=i;for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));[p,c]=[c,p]}return p[n]}
+function sim(a,b){if(!a||!b)return 0;if(a===b)return 1;return 1-lev(a,b)/Math.max(a.length,b.length)}
+function namesOf(e){return[e.keyName,...(e.aliases||[]),e.service].map(norm).filter(Boolean)}
+function score(query,e){
+  const full=' '+norm(query)+' ',qt=core(query),qc=qt.join(' ');if(!qc)return 0;
+  let best=0;
+  for(const n of namesOf(e)){
+    let s=Math.max(sim(qc,n),sim(qc.replace(/ /g,''),n.replace(/ /g,'')));
+    if(n.length>=3&&full.includes(' '+n+' '))s=Math.max(s,.96);
+    const nt=n.split(' ');let hit=0;for(const t of nt){let m=0;for(const u of qt)m=Math.max(m,sim(t,u));hit+=m}
+    s=Math.max(s,hit/nt.length*.92);
+    best=Math.max(best,s);
+  }
+  return best;
+}
+function findBest(alts){
+  let ranked=[];
+  for(const q of alts){const r=vault.entries.map(e=>({e,s:score(q,e)}));for(const x of r){const y=ranked.find(z=>z.e===x.e);if(!y)ranked.push(x);else y.s=Math.max(y.s,x.s)}}
+  ranked=ranked.filter(x=>x.s>=.6).sort((a,b)=>b.s-a.s);
+  return ranked;
+}
+function intent(text){
+  const n=norm(text);
+  if(/^(lock|lock (the )?(app|vault)|close( the)? vault|lock it)$/.test(n))return{type:'lock'};
+  const m=n.match(/^(?:add|save|new|create|store|remember)\b(.*)$/);
+  if(m){const name=core(m[1].replace(/\bnew\b/g,'')).join(' ');return{type:'add',name}}
+  return{type:'get'};
+}
+
+/* ---------- speech out ---------- */
+const SYM={'!':'exclamation mark','@':'at sign','#':'hash','$':'dollar','%':'percent','^':'caret','&':'ampersand','*':'star','(':'open bracket',')':'close bracket','-':'dash','_':'underscore','=':'equals','+':'plus','.':'dot',',':'comma','?':'question mark','/':'slash','\\':'backslash',':':'colon',';':'semicolon','~':'tilde','[':'open square bracket',']':'close square bracket','{':'open curly bracket','}':'close curly bracket','<':'less than','>':'greater than','|':'pipe','"':'double quote',"'":'apostrophe','`':'backtick',' ':'space'};
+function spell(p){return[...p].map(c=>/[A-Z]/.test(c)?'capital '+c:/[a-z0-9]/.test(c)?c:(SYM[c]||c)).join(', ')}
+function say(t,force){if((!prefs.speak&&!force)||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=prefs.lang;u.rate=force?.85:1.02;speechSynthesis.speak(u)}catch{}}
+
+/* ---------- clipboard ---------- */
+let clipT=null,clipVal=null;
+async function copy(text,label){
+  try{await navigator.clipboard.writeText(text)}catch{toast('Copy blocked by the browser — tap Copy');return false}
+  clipVal=text;clearTimeout(clipT);
+  clipT=setTimeout(async()=>{try{if(clipVal)await navigator.clipboard.writeText('')}catch{}clipVal=null},30000);
+  toast((label||'Copied')+' — clears in 30s');return true;
+}
+
+/* ---------- strength / generator ---------- */
+function strength(p){if(!p)return{s:0,l:'',bits:0};let pool=0;if(/[a-z]/.test(p))pool+=26;if(/[A-Z]/.test(p))pool+=26;if(/\d/.test(p))pool+=10;if(/[^a-zA-Z0-9]/.test(p))pool+=33;
+  let bits=p.length*Math.log2(pool||1);if(/(.)\1\1/.test(p))bits-=12;if(/^(password|qwerty|123456|letmein|admin|welcome|iloveyou)/i.test(p))bits=Math.min(bits,15);
+  const s=bits<40?1:bits<60?2:bits<80?3:4;return{s,bits:Math.max(0,Math.round(bits)),l:['','Weak','Fair','Good','Strong'][s]}}
+function paintMeter(el,hint,p,extra){const r=strength(p);el.style.width=(r.s*25)+'%';el.style.background=['var(--bad)','var(--bad)','var(--warn)','var(--ok)','var(--ok)'][r.s];if(hint)hint.textContent=p?`${r.l} · ~${r.bits} bits${extra||''}`:''}
+function gen(len=20){const sets=['abcdefghijkmnopqrstuvwxyz','ABCDEFGHJKLMNPQRSTUVWXYZ','23456789','!@#$%^&*-_=+?'],all=sets.join('');const out=sets.map(s=>s[randInt(s.length)]);while(out.length<len)out.push(all[randInt(all.length)]);for(let i=out.length-1;i>0;i--){const j=randInt(i+1);[out[i],out[j]]=[out[j],out[i]]}return out.join('')}
+function reuseCount(e){return vault.entries.filter(o=>o.id!==e.id&&o.password===e.password).length}
+
+/* ---------- rendering ---------- */
+let current=null,revealT=null;
+function avatar(e){return`<div class="av" style="background:${colorFor(e.service)}" aria-hidden="true">${esc((e.service||'?').trim().charAt(0).toUpperCase())}</div>`}
+function renderList(){
+  const q=norm($('#search').value);
+  const items=vault.entries.filter(e=>!q||norm([e.service,e.keyName,...(e.aliases||[]),e.username].join(' ')).includes(q)).sort((a,b)=>a.service.localeCompare(b.service));
+  $('#count').textContent=vault.entries.length?`· ${vault.entries.length}`:'';
+  $('#list').innerHTML=items.length?items.map(e=>{const r=reuseCount(e),w=strength(e.password).s<=1;return`<li class="item" data-id="${esc(e.id)}">${avatar(e)}<div class="meta"><div class="t">${esc(e.service)}${r?'<span class="tag w">reused</span>':''}${w?'<span class="tag w">weak</span>':''}</div><div class="s">Say “${esc(e.keyName)}”${e.username?' · '+esc(e.username):''}</div></div><button class="btn" data-act="copy">Copy</button><button class="btn ghost" data-act="edit" aria-label="Edit ${esc(e.service)}">Edit</button></li>`}).join('')
+    :`<li class="empty">${vault.entries.length?'No matches.':'No accounts yet. Add one, give it a voice key name like “insta”, then just say it.'}</li>`;
+  const sample=vault.entries.slice(0,3).map(e=>e.keyName);
+  $('#try').innerHTML=(sample.length?sample:['add instagram']).map(k=>`<button class="chip" data-say="${esc(k)}">“${esc(k)}”</button>`).join('');
+}
+function renderAnswer(e,others){
+  current=e;const a=$('#answer');
+  if(!e){a.classList.add('hidden');return}
+  a.classList.remove('hidden');
+  const rc=reuseCount(e);
+  a.innerHTML=`<div class="ans-head">${avatar(e)}<div class="meta" style="flex:1"><h2>${esc(e.service)}</h2><div class="small mute">Voice key “${esc(e.keyName)}”${rc?` · <span style="color:var(--warn)">same password used on ${rc} other account${rc>1?'s':''}</span>`:''}</div></div><button class="btn ghost" data-act="close" aria-label="Close">✕</button></div>
+  ${e.username?`<div class="field"><span class="k">Username</span><span class="v" id="aUser"></span><button class="btn" data-act="cuser">Copy</button></div>`:''}
+  <div class="field"><span class="k">Password</span><span class="v" id="aPw">••••••••••••</span><button class="btn" data-act="reveal">Show</button><button class="btn pri" data-act="cpw">Copy</button></div>
+  ${e.notes?`<div class="field"><span class="k">Notes</span><span class="v" id="aNotes" style="font-family:inherit;white-space:pre-wrap"></span></div>`:''}
+  <div class="alts">${prefs.read?'':''}<button class="btn ghost" data-act="speak">Read password aloud</button><button class="btn ghost" data-act="edit">Edit</button>${others&&others.length?`<span class="small mute">Not it?</span>${others.map(o=>`<button class="chip" data-pick="${esc(o.id)}">${esc(o.service)}</button>`).join('')}`:''}</div>`;
+  if(e.username)$('#aUser').textContent=e.username;
+  if(e.notes)$('#aNotes').textContent=e.notes;
+  clearTimeout(revealT);
+}
+function setStatus(t,heard){const s=$('#status');s.textContent=t;s.classList.toggle('long',String(t).length>42);if(heard!==undefined)$('#heard').textContent=heard}
+
+/* ---------- command handling ---------- */
+async function handle(text,alts){
+  if(!vault)return;
+  alts=(alts&&alts.length?alts:[text]).filter(Boolean);
+  const it=intent(text);
+  if(it.type==='lock'){say('Locked');lock();return}
+  if(it.type==='add'){openEntry(null,it.name);setStatus(it.name?`Adding “${it.name}”`:'Adding a new account');return}
+  if(!vault.entries.length){setStatus('Your vault is empty');say('Your vault is empty. Add an account first.');return}
+  const r=findBest(alts);
+  if(!r.length){renderAnswer(null);setStatus('No match found');say(`I couldn't find ${core(text).join(' ')||'that'}.`);return}
+  const top=r[0],others=r.slice(1,4).filter(x=>top.s-x.s<.15).map(x=>x.e);
+  renderAnswer(top.e,others);
+  let copied=false;if(prefs.auto)copied=await copy(top.e.password,`${top.e.service} password copied`);
+  setStatus(`Found ${top.e.service}`);
+  if(prefs.read)say(`${top.e.service}. Password: ${spell(top.e.password)}`,true);
+  else say(`Found ${top.e.service}.${copied?' Password copied.':''}`);
+  $('#answer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});
+}
+
+/* ---------- speech in ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false;
+function listen(){
+  if(!vault)return;
+  if(!SR){setStatus('Voice isn\u2019t supported in this browser','Use Chrome, Edge or Safari — or type below.');$('#cmd').focus();return}
+  if(listening){try{rec.stop()}catch{}return}
+  try{speechSynthesis&&speechSynthesis.cancel()}catch{}
+  rec=new SR();rec.lang=prefs.lang;rec.interimResults=true;rec.maxAlternatives=4;rec.continuous=false;
+  let done=false;
+  rec.onstart=()=>{listening=true;$('#orb').classList.add('on');setStatus('Listening…','')};
+  rec.onresult=ev=>{let txt='';for(const r of ev.results)txt+=r[0].transcript;$('#heard').textContent='“'+txt.trim()+'”';
+    const last=ev.results[ev.results.length-1];if(last.isFinal&&!done){done=true;const alts=[...last].map(a=>a.transcript);handle(txt,[txt,...alts])}};
+  rec.onerror=ev=>{const m={'not-allowed':micHelp(),'service-not-allowed':'Speech service unavailable — type instead','no-speech':'Didn\u2019t hear anything — try again','audio-capture':'No microphone found','network':'Speech service needs a connection — type instead'}[ev.error]||('Voice error: '+ev.error);setStatus(m)};
+  rec.onend=()=>{listening=false;$('#orb').classList.remove('on');if(!done&&$('#status').textContent==='Listening…')setStatus('Tap and say a key name')};
+  try{rec.start()}catch{setStatus('Couldn\u2019t start the microphone')}
+}
+
+/* ---------- entry dialog ---------- */
+let editing=null;
+function openEntry(e,preName){
+  editing=e;$('#eTitle').textContent=e?'Edit account':'Add account';
+  const pretty=preName?preName.replace(/\b\w/g,c=>c.toUpperCase()):'';
+  $('#eService').value=e?e.service:pretty;$('#eKey').value=e?e.keyName:(preName||'');
+  $('#eAliases').value=e?(e.aliases||[]).join(', '):'';$('#eUser').value=e?e.username||'':'';
+  $('#ePw').value=e?e.password:'';$('#ePw').type='password';$('#eShow').textContent='Show';$('#eNotes').value=e?e.notes||'':'';
+  $('#eErr').textContent='';$('#eDel').classList.toggle('hidden',!e);$('#eDel').textContent='Delete';delete $('#eDel').dataset.armed;
+  paintMeter($('#eMeter'),$('#eHint'),$('#ePw').value);
+  $('#dEntry').showModal();(e||preName?$('#eUser'):$('#eService')).focus();
+}
+$('#ePw').addEventListener('input',()=>paintMeter($('#eMeter'),$('#eHint'),$('#ePw').value));
+$('#eShow').onclick=()=>{const p=$('#ePw');p.type=p.type==='password'?'text':'password';$('#eShow').textContent=p.type==='password'?'Show':'Hide'};
+$('#eGen').onclick=()=>{$('#ePw').value=gen(20);$('#ePw').type='text';$('#eShow').textContent='Hide';paintMeter($('#eMeter'),$('#eHint'),$('#ePw').value)};
+$('#eCancel').onclick=()=>$('#dEntry').close();
+$('#eDel').onclick=async()=>{const b=$('#eDel');if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again to delete';return}
+  vault.entries=vault.entries.filter(x=>x.id!==editing.id);vault.deleted={...(vault.deleted||{}),[editing.id]:Date.now()};try{await persist()}catch{toast('Could not save — storage full or blocked');return}
+  if(current&&current.id===editing.id)renderAnswer(null);$('#dEntry').close();renderList();toast('Deleted')};
+$('#fEntry').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const service=$('#eService').value.trim(),keyName=$('#eKey').value.trim(),password=$('#ePw').value;
+  const aliases=[...new Set($('#eAliases').value.split(',').map(s=>s.trim()).filter(Boolean))];
+  if(!service||!keyName||!password){$('#eErr').textContent='Account, voice key and password are required.';return}
+  if(!core(keyName).length){$('#eErr').textContent='Pick a voice key with a real word in it (e.g. “insta”, not “my”).';return}
+  const mine=[keyName,...aliases].map(norm);
+  for(const o of vault.entries){if(editing&&o.id===editing.id)continue;const theirs=[o.keyName,...(o.aliases||[])].map(norm);const c=mine.find(n=>theirs.includes(n));if(c){$('#eErr').textContent=`“${c}” is already the voice key for ${o.service}. Use a different one.`;return}}
+  const now=Date.now();
+  if(editing)Object.assign(editing,{service,keyName,aliases,username:$('#eUser').value.trim(),password,notes:$('#eNotes').value,updated:now});
+  else vault.entries.push({id:uid(),service,keyName,aliases,username:$('#eUser').value.trim(),password,notes:$('#eNotes').value,created:now,updated:now});
+  try{await persist()}catch{$('#eErr').textContent='Could not save — browser storage is full or blocked.';return}
+  $('#dEntry').close();renderList();if(current&&editing&&current.id===editing.id)renderAnswer(editing);
+  toast(`Saved. Say “${keyName}” to get it.`);setStatus('Tap and say a key name','');
+});
+
+/* ---------- answer + list actions ---------- */
+$('#answer').addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');if(!b||!current)return;
+  const pick=b.dataset.pick;if(pick){const e=vault.entries.find(x=>x.id===pick);if(e){renderAnswer(e);if(prefs.auto)copy(e.password,`${e.service} password copied`)}return}
+  const act=b.dataset.act;
+  if(act==='close')renderAnswer(null);
+  if(act==='cpw')copy(current.password,`${current.service} password copied`);
+  if(act==='cuser')copy(current.username,'Username copied');
+  if(act==='edit')openEntry(current);
+  if(act==='speak')say(spell(current.password),true);
+  if(act==='reveal'){const v=$('#aPw');if(b.textContent==='Show'){v.textContent=current.password;b.textContent='Hide';clearTimeout(revealT);revealT=setTimeout(()=>{if($('#aPw')){$('#aPw').textContent='••••••••••••';b.textContent='Show'}},15000)}else{v.textContent='••••••••••••';b.textContent='Show'}}
+});
+$('#list').addEventListener('click',ev=>{
+  const li=ev.target.closest('.item');if(!li)return;const e=vault.entries.find(x=>x.id===li.dataset.id);if(!e)return;
+  const act=ev.target.closest('button')?.dataset.act;
+  if(act==='copy')copy(e.password,`${e.service} password copied`);
+  else if(act==='edit')openEntry(e);
+  else{renderAnswer(e);$('#answer').scrollIntoView({block:'nearest'})}
+});
+$('#try').addEventListener('click',ev=>{const c=ev.target.closest('[data-say]');if(c){$('#heard').textContent='“'+c.dataset.say+'”';handle(c.dataset.say)}});
+$('#search').addEventListener('input',renderList);
+$('#orb').onclick=listen;
+$('#bAdd').onclick=()=>openEntry(null);
+$('#bLock').onclick=()=>lock();
+$('#fCmd').addEventListener('submit',ev=>{ev.preventDefault();const v=$('#cmd').value.trim();if(!v)return;$('#heard').textContent='“'+v+'”';$('#cmd').value='';handle(v)});
+document.addEventListener('keydown',ev=>{
+  if(!vault||document.querySelector('dialog[open]'))return;
+  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+  if(!typing&&(ev.key==='v'||ev.key==='V')&&!ev.metaKey&&!ev.ctrlKey){ev.preventDefault();listen()}
+  if(!typing&&ev.key==='/'){ev.preventDefault();$('#cmd').focus()}
+});
+
+/* ---------- lock / unlock ---------- */
+let lastAct=Date.now();
+/* the unlocked key survives reloads in this tab only (sessionStorage), and only until auto-lock */
+const SESS='vv.sess.v1';
+async function saveSess(){if(!key)return;try{const raw=b64(await crypto.subtle.exportKey('raw',key));sessionStorage.setItem(SESS,JSON.stringify({k:raw,salt:b64(salt),iter,last:Date.now()}))}catch{}}
+function touchSess(){try{const s=JSON.parse(sessionStorage.getItem(SESS));if(s){s.last=Date.now();sessionStorage.setItem(SESS,JSON.stringify(s))}}catch{}}
+function dropSess(){try{sessionStorage.removeItem(SESS)}catch{}}
+let lastTouch=0;
+['pointerdown','keydown','input'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now();if(vault&&lastAct-lastTouch>15000){lastTouch=lastAct;touchSess()}},{passive:true}));
+setInterval(()=>{if(vault&&Date.now()-lastAct>prefs.lock*60000)lock(true)},10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vault&&Date.now()-lastAct>prefs.lock*60000)lock(true)});
+function lock(auto){
+  try{rec&&rec.abort()}catch{}
+  for(const d of document.querySelectorAll('dialog[open]'))d.close();
+  key=null;vault=null;current=null;dropSess();
+  $('#list').innerHTML='';$('#answer').innerHTML='';$('#answer').classList.add('hidden');$('#heard').textContent='';
+  $('#uPw').value='';$('#uErr').textContent=auto?'Locked after inactivity.':'';
+  show('#scrUnlock');setTimeout(()=>$('#uPw').focus(),50);
+}
+function enterApp(){show('#scrApp');saveSess();syncNow();renderList();renderAnswer(null);setStatus(SR?'Tap and say a key name':'Type a key name below','');lastAct=Date.now();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}}
+function failState(){try{return JSON.parse(lsGet(FAIL))||{n:0,until:0}}catch{return{n:0,until:0}}}
+function setFail(f){try{lsSet(FAIL,JSON.stringify(f))}catch{}}
+
+$('#fUnlock').addEventListener('submit',async ev=>{
+  ev.preventDefault();const f=failState();
+  if(Date.now()<f.until){$('#uErr').textContent=`Too many attempts. Try again in ${Math.ceil((f.until-Date.now())/1000)}s.`;return}
+  const pw=$('#uPw').value;$('#uBtn').disabled=true;$('#uBtn').textContent='Unlocking…';
+  try{
+    const r=await openBlob(JSON.parse(lsGet(STORE)),pw);
+    key=r.k;salt=r.s;iter=r.iter;vault=r.data;setFail({n:0,until:0});lsDel(NOTICE);
+    if(iter<ITER){salt=crypto.getRandomValues(new Uint8Array(16));iter=ITER;key=await deriveKey(pw,salt,iter);await persist()}
+    $('#uPw').value='';enterApp();
+  }catch(err){
+    if(err.message==='password'){const n=f.n+1,until=n>=3?Date.now()+Math.min(300000,5000*2**(n-3)):0;setFail({n,until});$('#uErr').textContent='Wrong master password.'+(until?` Wait ${Math.round((until-Date.now())/1000)}s before trying again.`:'')}
+    else $('#uErr').textContent='Vault data is damaged. Restore from a backup in Settings after erasing, or contact support.';
+  }finally{$('#uBtn').disabled=false;$('#uBtn').textContent='Unlock'}
+});
+
+$('#sPw').addEventListener('input',()=>paintMeter($('#sMeter'),$('#sHint'),$('#sPw').value));
+$('#fSetup').addEventListener('submit',async ev=>{
+  ev.preventDefault();const a=$('#sPw').value,b=$('#sPw2').value;
+  if(a.length<10){$('#sErr').textContent='Use at least 10 characters.';return}
+  if(strength(a).s<2){$('#sErr').textContent='Too easy to guess. Add words, numbers or symbols.';return}
+  if(a!==b){$('#sErr').textContent='The two passwords don\u2019t match.';return}
+  $('#sBtn').disabled=true;$('#sBtn').textContent='Creating…';
+  try{salt=crypto.getRandomValues(new Uint8Array(16));iter=ITER;key=await deriveKey(a,salt,iter);vault={entries:[],created:Date.now()};await persist();$('#sPw').value=$('#sPw2').value='';enterApp();toast('Vault created. Add your first account.')}
+  catch{$('#sErr').textContent='Could not save — this browser is blocking storage (private mode?).'}
+  finally{$('#sBtn').disabled=false;$('#sBtn').textContent='Create vault'}
+});
+$('#sImport').addEventListener('change',async ev=>{
+  const f=ev.target.files[0];if(!f)return;
+  try{const txt=await f.text();const blob=JSON.parse(txt);if(blob.app!=='vocal-vault')throw 0;lsSet(STORE,txt);toast('Backup restored — unlock it with its master password');show('#scrUnlock')}
+  catch{$('#sErr').textContent='That file isn\u2019t a Vocal Vault backup.'}
+});
+
+
+/* ---------- account & sync ---------- */
+const ACCOUNT='vv.account.v1',SYNCST='vv.syncstate.v1',NOTICE='vv.notice.v1';
+const getAccount=()=>{try{return JSON.parse(lsGet(ACCOUNT))}catch{return null}};
+const setAccount=a=>a?lsSet(ACCOUNT,JSON.stringify(a)):lsDel(ACCOUNT);
+const ERRS={bad_login:'Wrong email or master password.',offline:'No internet connection.',rate_limited:'Too many attempts. Wait a minute and try again.',password:'That master password doesn’t open this account’s vault.',exists:'An account with this email already exists — use Sign in.'};
+const errMsg=e=>ERRS[e&&(e.code||e.message)]||(e&&e.message)||'Something went wrong.';
+async function freshAccount(){const a=getAccount();if(!a)return null;const f=await VVSync.fresh(a);if(f!==a)setAccount(f);return f}
+let syncT=null,syncing=null;
+function scheduleSync(){clearTimeout(syncT);syncT=setTimeout(syncNow,1200)}
+async function syncNow(){
+  if(!getAccount()||!key||!vault)return null;
+  if(syncing)return syncing;
+  syncing=(async()=>{
+    const ctx={session:getAccount(),key,salt,iter,data:vault,
+      saveLocal:async(blob,data)=>{lsSet(STORE,JSON.stringify(blob));vault=data},
+      saveSession:s=>setAccount(s)};
+    try{
+      const r=await VVSync.syncOnce(ctx);
+      if(r.pwChanged){lsSet(STORE,JSON.stringify(r.remoteBlob));lsSet(NOTICE,'pwchanged');lock();$('#uErr').textContent='Your master password was changed on another device. Enter the new one.';return r}
+      if(r.changed&&vault){renderList();if(current){const c=vault.entries.find(x=>x.id===current.id);renderAnswer(c||null)}}
+      lsSet(SYNCST,JSON.stringify({at:Date.now(),ok:!r.planRequired,planRequired:!!r.planRequired}));
+      return r;
+    }catch(e){
+      if(e.code==='signed_out')setAccount(null);
+      lsSet(SYNCST,JSON.stringify({at:Date.now(),ok:false,error:e.code,msg:e.message}));
+      return{error:e.code,msg:e.message};
+    }finally{syncing=null;if($('#dSet').open)renderAccount()}
+  })();
+  return syncing;
+}
+setInterval(()=>{if(vault&&!document.hidden)syncNow()},300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vault)syncNow()});
+const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString()};
+async function renderAccount(){
+  const acc=getAccount();$('#acctOut').classList.toggle('hidden',!!acc);$('#acctIn').classList.toggle('hidden',!acc);
+  if(!acc)return;
+  $('#aWho').textContent=acc.email;
+  let st={};try{st=JSON.parse(lsGet(SYNCST))||{}}catch{}
+  $('#aSync').textContent=!st.at?'Not synced yet.':st.ok?`Synced ${ago(st.at)}.`:st.planRequired?'Sync paused: your free trial has ended. Your passwords stay on this device.':`Last sync failed (${ago(st.at)}): ${errMsg(st)}`;
+  try{const pl=VVSync.describePlan(await VVSync.status(await freshAccount()));$('#aPlan').textContent=pl.label;$('#bUpgrade').classList.toggle('hidden',!pl.upgrade);$('#bManage').classList.toggle('hidden',!pl.manage)}catch(e){$('#aPlan').textContent=e.code==='offline'?'Offline':''}
+}
+async function connectAccount(create){
+  const email=$('#aEmail').value.trim(),pw=$('#aPw').value,err=$('#aErr');err.textContent='';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Enter a valid email.';return}
+  if(!pw){err.textContent='Enter your master password.';return}
+  if(create){try{await openBlob(JSON.parse(lsGet(STORE)),pw)}catch{err.textContent='That isn’t this vault’s master password. Your account must use the same one.';return}}
+  const btn=create?$('#bCreate'):$('#bSignIn'),label=btn.textContent;$('#bCreate').disabled=$('#bSignIn').disabled=true;btn.textContent='Working…';
+  try{
+    const r=await VVSync.connect({email,masterPw:pw,create,local:{key,salt,iter,data:vault}});
+    key=r.key;salt=r.salt;iter=r.iter;vault=r.data;lsSet(STORE,JSON.stringify(r.blob));setAccount(r.session);lsDel(SYNCST);saveSess();
+    $('#aPw').value='';renderList();toast(r.created?'Account created — your 14-day Pro trial has started':'Signed in — vault synced');
+    await syncNow();renderAccount();
+  }catch(e){err.textContent=errMsg(e)}
+  finally{$('#bCreate').disabled=$('#bSignIn').disabled=false;btn.textContent=label}
+}
+$('#bCreate').onclick=()=>connectAccount(true);
+$('#bUpgrade').onclick=async()=>{try{location.href=VVSync.upgradeUrl(await freshAccount(),'yearly',location.origin)}catch(e){toast(errMsg(e))}};
+$('#bManage').onclick=async()=>{const b=$('#bManage');b.disabled=true;b.textContent='Opening\u2026';
+  try{location.href=await VVSync.portalUrl(await freshAccount())}
+  catch(e){toast(e.code==='no_subscription'?'No subscription found yet. It can take a minute after paying.':e.code==='billing_not_configured'?'Billing isn\u2019t switched on yet.':errMsg(e))}
+  finally{b.disabled=false;b.textContent='Manage subscription'}};
+$('#bSignIn').onclick=()=>connectAccount(false);
+$('#bSyncNow').onclick=async()=>{$('#aSync').textContent='Syncing…';const r=await syncNow();if(r&&r.error)toast(errMsg(r));renderAccount()};
+$('#bSignOut').onclick=()=>{const a=getAccount();if(a)VVSync.signOut(a);setAccount(null);lsDel(SYNCST);renderAccount();toast('Signed out. Your passwords stay on this device.')};
+$('#bDelAcct').onclick=async()=>{const b=$('#bDelAcct');if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again: delete account and cloud copy';return}
+  try{await VVSync.deleteAccount(await freshAccount());setAccount(null);lsDel(SYNCST);toast('Account deleted. Your passwords stay on this device.')}catch(e){toast(errMsg(e))}
+  delete b.dataset.armed;b.textContent='Delete account and cloud copy';renderAccount()};
+$('#fSetupIn').addEventListener('submit',async ev=>{
+  ev.preventDefault();$('#siErr').textContent='';$('#siBtn').disabled=true;$('#siBtn').textContent='Signing in…';
+  try{
+    const r=await VVSync.connect({email:$('#siEmail').value.trim(),masterPw:$('#siPw').value,create:false,local:null});
+    key=r.key;salt=r.salt;iter=r.iter;vault=r.data;lsSet(STORE,JSON.stringify(r.blob));setAccount(r.session);$('#siPw').value='';
+    enterApp();toast(`Signed in — ${vault.entries.length} account${vault.entries.length===1?'':'s'} downloaded`);
+  }catch(e){$('#siErr').textContent=errMsg(e)}
+  finally{$('#siBtn').disabled=false;$('#siBtn').textContent='Sign in and download my vault'}
+});
+
+$('#setupSignIn').addEventListener('toggle',()=>{
+  const on=$('#setupSignIn').open;
+  for(const id of ['#fSetup','#setupIntro','#setupRestore'])$(id).classList.toggle('hidden',on);
+  $('#siSummary').textContent=on?'\u2190 Create a new vault instead':'I already have an account \u2014 sign in';
+  if(on)setTimeout(()=>$('#siEmail').focus(),50);
+});
+function micHelp(){
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),android=/Android/.test(ua),app=matchMedia('(display-mode: standalone)').matches;
+  if(ios)return 'Microphone blocked. Open iPhone Settings \u2192 Safari \u2192 Microphone \u2192 Allow, then reopen this page.';
+  if(android&&app)return 'Microphone blocked. Long-press the Vocal Vault icon \u2192 App info \u2192 Permissions \u2192 Microphone \u2192 Allow.';
+  if(android)return 'Microphone blocked. Tap the icon left of the address bar \u2192 Permissions \u2192 Microphone \u2192 Allow, then reload.';
+  return 'Microphone blocked. Click the icon left of the address bar \u2192 Microphone \u2192 Allow, then reload.';
+}
+
+/* ---------- settings ---------- */
+$('#bSettings').onclick=()=>{$('#pLang').value=prefs.lang;if(!$('#pLang').value)$('#pLang').value='en-US';$('#pLock').value=String(prefs.lock);$('#pSpeak').checked=prefs.speak;$('#pRead').checked=prefs.read;$('#pAuto').checked=prefs.auto;for(const id of ['#cErr','#iErr','#aErr'])$(id).textContent='';renderAccount();$('#dSet').showModal()};
+$('#bSetClose').onclick=()=>$('#dSet').close();
+$('#pLang').onchange=e=>{prefs.lang=e.target.value;savePrefs()};
+$('#pLock').onchange=e=>{prefs.lock=+e.target.value;savePrefs()};
+$('#pSpeak').onchange=e=>{prefs.speak=e.target.checked;savePrefs()};
+$('#pRead').onchange=e=>{prefs.read=e.target.checked;savePrefs()};
+$('#pAuto').onchange=e=>{prefs.auto=e.target.checked;savePrefs()};
+$('#fChange').addEventListener('submit',async ev=>{
+  ev.preventDefault();const o=$('#cOld').value,n=$('#cNew').value,n2=$('#cNew2').value;
+  if(n.length<10||strength(n).s<2){$('#cErr').textContent='New password is too weak (10+ characters, mix it up).';return}
+  if(n!==n2){$('#cErr').textContent='New passwords don\u2019t match.';return}
+  try{await openBlob(JSON.parse(lsGet(STORE)),o)}catch{$('#cErr').textContent='Current master password is wrong.';return}
+  const acc=getAccount(),nsalt=crypto.getRandomValues(new Uint8Array(16)),nkey=await deriveKey(n,nsalt,ITER);
+  if(acc){
+    try{
+      const sess=await freshAccount(),remote=await VVSync.getVault(sess);let data=vault,expected=0;
+      if(remote){data=VVSync.merge(vault,await VV.openWithKey(remote.blob,key));expected=remote.version}
+      const blob=await sealWith(nkey,nsalt,ITER,data),v=await VVSync.saveVault(sess,blob,expected);
+      try{await VVSync.setPassword(sess,await VVSync.authHash(n,acc.email))}catch(e){if(remote)await VVSync.saveVault(sess,remote.blob,v).catch(()=>{});throw e}
+      vault=data;
+    }catch(e){$('#cErr').textContent=e.code==='plan_required'?'Sync is paused, so the password can\u2019t be changed on your account. Sign out first, or upgrade.':errMsg(e);return}
+  }
+  salt=nsalt;iter=ITER;key=nkey;await persist();
+  for(const id of ['#cOld','#cNew','#cNew2'])$(id).value='';$('#cErr').textContent='';toast(acc?'Master password changed on all devices':'Master password changed. Download a fresh backup.');
+});
+$('#bExport').onclick=()=>{const data=lsGet(STORE);if(!data)return;const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`vocal-vault-backup-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup downloaded')};
+$('#bImport').onclick=async()=>{
+  const f=$('#iFile').files[0];if(!f){$('#iErr').textContent='Choose a backup file first.';return}
+  $('#bImport').disabled=true;
+  try{const r=await openBlob(JSON.parse(await f.text()),$('#iPw').value);let added=0,updated=0;
+    for(const e of r.data.entries){const mine=vault.entries.find(x=>x.id===e.id);if(!mine){vault.entries.push(e);added++}else if((e.updated||0)>(mine.updated||0)){Object.assign(mine,e);updated++}}
+    await persist();renderList();$('#iErr').textContent='';$('#iPw').value='';$('#iFile').value='';toast(`Merged: ${added} added, ${updated} updated`);
+  }catch(err){$('#iErr').textContent=err.message==='password'?'Wrong password for that backup.':'That file isn\u2019t a valid Vocal Vault backup.'}
+  finally{$('#bImport').disabled=false}
+};
+$('#bWipe').onclick=()=>{if($('#wConfirm').value.trim()!=='ERASE'){toast('Type ERASE to confirm');return}lsDel(STORE);lsDel(FAIL);lsDel(ACCOUNT);lsDel(SYNCST);key=null;vault=null;$('#dSet').close();$('#wConfirm').value='';show('#scrSetup');toast('Vault erased')};
+
+/* ---------- install (PWA) ---------- */
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#bInstall').classList.remove('hidden')});
+addEventListener('appinstalled',()=>{installEvt=null;$('#bInstall').classList.add('hidden');toast('Installed — open Vocal Vault from your home screen')});
+$('#bInstall').onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch{}installEvt=null;$('#bInstall').classList.add('hidden')};
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ---------- boot ---------- */
+(function boot(){
+  let ok=!!(window.isSecureContext&&crypto&&crypto.subtle);
+  try{localStorage.setItem('vv.t','1');localStorage.removeItem('vv.t')}catch{ok=false}
+  if(!ok){show('#scrUnsupported');return}
+  if(lsGet(STORE)){
+    // still within the auto-lock window in this tab? reopen without asking for the password
+    let s=null;try{s=JSON.parse(sessionStorage.getItem(SESS))}catch{}
+    if(s&&Date.now()-s.last<prefs.lock*60000){
+      (async()=>{try{key=await crypto.subtle.importKey('raw',unb64(s.k),{name:'AES-GCM'},true,['encrypt','decrypt']);salt=unb64(s.salt);iter=s.iter;
+        vault=(await VV.openWithKey(JSON.parse(lsGet(STORE)),key));lastAct=Date.now();enterApp()}catch{dropSess();key=null;vault=null;show('#scrUnlock')}})();
+      return;
+    }
+    dropSess();show('#scrUnlock');if(lsGet(NOTICE)==='pwchanged')$('#uErr').textContent='Your master password was changed on another device. Enter the new one.'}else show('#scrSetup');
+  setTimeout(()=>{const v=document.querySelector('section:not(.hidden) input');v&&v.focus()},50);
+})();
+}
+</script>
+</body>
+</html>

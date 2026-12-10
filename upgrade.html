@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upgrade to Pro — Vocal Vault</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png" type="image/png"><link rel="stylesheet" href="/site.css">
+<style>
+.up{max-width:760px;margin:0 auto;padding:48px max(5vw,18px) 80px}
+.up h1{font-size:clamp(34px,5vw,48px)}
+.up .lead{color:var(--mute);font-size:18px;margin:14px 0 28px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.choice{display:block;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px 22px;position:relative}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice:has(input:checked){border-color:var(--acc)}
+.choice:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:3px}
+.choice b{display:block;font-size:18px}
+.choice .p{font-size:34px;font-weight:800;letter-spacing:-.03em;margin:8px 0 2px;white-space:nowrap}
+.choice .p small{font-size:15px;font-weight:500;color:var(--mute)}
+.choice .s{color:var(--mute);font-size:14.5px}
+.choice em{position:absolute;top:16px;right:16px;font-style:normal;font-size:12.5px;font-weight:700;color:#fff;background:var(--ok);padding:3px 9px;border-radius:999px}
+.who{margin:22px 0 0;color:var(--mute);font-size:15px}
+.go{margin-top:22px;width:100%}
+.msg{margin-top:16px;font-size:15.5px;min-height:1.4em}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
+.box h2{font-size:26px;margin-bottom:10px}
+.box p{color:var(--mute)}
+.done-ic{width:52px;height:52px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin-bottom:16px}
+ul.inc{margin:24px 0 0;padding:0;list-style:none;display:grid;gap:8px;color:var(--mute);font-size:15.5px}
+ul.inc li::before{content:"✓  ";color:var(--ok);font-weight:700}
+.fine{color:var(--mute);font-size:14px;margin-top:18px}
+@media(max-width:560px){.choices{grid-template-columns:minmax(0,1fr)}}
+</style></head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="/"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i>Vocal Vault</a>
+  <a class="btn" href="/app/" style="margin-left:auto">Open the app</a>
+</div></header>
+
+<main class="up">
+  <section id="vChoose">
+    <h1>Upgrade to Pro</h1>
+    <p class="lead">Keep your encrypted vault in sync on every computer and your phone.</p>
+    <div class="choices" role="radiogroup" aria-label="Billing period">
+      <label class="choice"><input type="radio" name="plan" value="yearly" checked><em>Save 33%</em><b>Yearly</b><div class="p">$24 <small>/ year</small></div><div class="s">$2 a month, billed once a year</div></label>
+      <label class="choice"><input type="radio" name="plan" value="monthly"><b>Monthly</b><div class="p">$3 <small>/ month</small></div><div class="s">Billed every month</div></label>
+    </div>
+    <p class="who" id="who"></p>
+    <button class="btn pri go" id="bGo">Continue to secure checkout</button>
+    <p class="msg" id="msg" role="status"></p>
+    <ul class="inc"><li>End-to-end encrypted sync on all your devices</li><li>Cancel anytime from Settings → Manage subscription</li><li>14-day money-back guarantee on every payment</li></ul>
+    <p class="fine">Payments are handled by Paddle.com, our reseller and Merchant of Record, who also takes care of sales tax. See our <a href="/terms.html">Terms</a> and <a href="/refund.html">Refund Policy</a>.</p>
+  </section>
+
+  <section id="vSignIn" hidden>
+    <div class="box">
+      <h2>First, open Vocal Vault</h2>
+      <p>Pro is linked to your Vocal Vault account. Open the app or the Chrome extension, go to <b>Settings → Account &amp; sync</b>, create an account or sign in, then tap <b>Upgrade to Pro</b>. It brings you back here with everything filled in.</p>
+      <a class="btn pri" href="/app/" style="margin-top:20px">Open the app</a>
+    </div>
+  </section>
+
+  <section id="vDone" hidden>
+    <div class="box">
+      <div class="done-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></div>
+      <h2>You're on Pro. Thank you!</h2>
+      <p>Sync turns back on within a minute. Open Vocal Vault and go to <b>Settings → Account &amp; sync → Sync now</b> if you don't want to wait. A receipt is on its way to your email from Paddle.</p>
+      <a class="btn pri" href="/app/" style="margin-top:20px">Back to Vocal Vault</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap"><span>© 2026 Vocal Vault</span><nav><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/refund.html">Refunds</a></nav></div></footer>
+
+<script src="/billing.js"></script>
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const q = new URLSearchParams(location.hash.slice(1));
+  const uid = q.get('uid') || '', email = q.get('email') || '';
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const B = window.VV_BILLING || {};
+  const show = id => { for (const v of ['#vChoose', '#vSignIn', '#vDone']) $(v).hidden = v !== id; };
+  if (q.get('plan') === 'monthly') document.querySelector('input[value=monthly]').checked = true;
+
+  if (!UUID.test(uid)) show('#vSignIn');
+  else if (email) $('#who').textContent = 'For your account: ' + email;
+
+  let ready = null;
+  function loadPaddle() {
+    if (ready) return ready;
+    ready = new Promise((res, rej) => {
+      if (!B.clientToken || !B.prices || !B.prices.monthly || !B.prices.yearly) return rej(new Error('not_configured'));
+      const s = document.createElement('script');
+      s.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
+      s.onload = () => {
+        try {
+          if (B.env !== 'production') Paddle.Environment.set('sandbox');
+          Paddle.Initialize({ token: B.clientToken, eventCallback: e => { if (e && e.name === 'checkout.completed') { show('#vDone'); setTimeout(() => { try { Paddle.Checkout.close(); } catch { } }, 2500); } } });
+          res();
+        } catch (e) { rej(e); }
+      };
+      s.onerror = () => rej(new Error('blocked'));
+      document.head.appendChild(s);
+    });
+    ready.catch(() => { ready = null; });
+    return ready;
+  }
+  $('#bGo').addEventListener('click', async () => {
+    const plan = document.querySelector('input[name=plan]:checked').value;
+    $('#msg').textContent = ''; $('#bGo').disabled = true; $('#bGo').textContent = 'Opening checkout…';
+    try {
+      await loadPaddle();
+      Paddle.Checkout.open({
+        items: [{ priceId: B.prices[plan], quantity: 1 }],
+        customer: email ? { email } : undefined,
+        customData: { user_id: uid },
+        settings: { displayMode: 'overlay', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', allowLogout: false }
+      });
+    } catch (e) {
+      $('#msg').textContent = e.message === 'not_configured' ? 'Payments open very soon. Your free trial keeps everything working until then.'
+        : 'The checkout couldn’t load. Turn off any ad or script blocker for this page and try again.';
+    } finally { $('#bGo').disabled = false; $('#bGo').textContent = 'Continue to secure checkout'; }
+  });
+}
+</script>
+</body></html>
