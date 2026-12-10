@@ -5,7 +5,7 @@
 'use strict';
 const VVSync = (() => {
   const API = 'https://qffxuparxtkswyylitmo.supabase.co';
-  const SITE = 'https://vocal-vault-lac.vercel.app'; // change when the custom domain is live
+  const SITE = 'https://vocalvault.vishallkumar.com'; // change when the custom domain is live
   const KEY = 'sb_publishable_hqwtBVT7l6AKUwmctTGYBQ_1tMsarXp'; // public by design; access is enforced by row-level security
   const te = new TextEncoder();
   const AUTH_ITER = 600000;
