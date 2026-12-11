@@ -56,6 +56,7 @@ label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .inline{display:flex;gap:8px;align-items:center}
 .inline>input{flex:1}
+@media(max-width:600px){#dEntry .inline{flex-wrap:wrap}#dEntry .inline>input{flex:1 1 100%}#dEntry .inline>.btn{flex:1}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
 .hidden{display:none!important}
 
@@ -95,10 +96,10 @@ form.cmd input{flex:1}
 .answer{margin-top:20px;border-color:var(--acc);border-width:2px}
 .ans-head{display:flex;align-items:center;gap:14px}
 .av{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:18px}
-.field{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
 .ans-head+.field{margin-top:14px}
 .field .k{width:90px;flex:none;font-size:14px;color:var(--mute)}
-.field .v{flex:1;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px}
+.field .v{flex:1 1 140px;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px}
 .field .btn{min-height:40px;padding:0 12px}
 .alts{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
@@ -118,17 +119,26 @@ ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 
 /* dialogs */
 dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
-dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(8,12,10,.55);backdrop-filter:blur(2px)}
+html:has(dialog[open]){overflow:hidden}
+dialog[open]{animation:dlgIn .16s ease-out;overscroll-behavior:contain}
+@keyframes dlgIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.xbtn{width:40px;height:40px;border-radius:10px;border:0;background:transparent;color:var(--mute);font-size:18px;cursor:pointer;flex:none}
+.xbtn:hover{background:var(--card2);color:var(--ink)}
+dialog.shake{animation:shk .3s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 dialog form,dialog .dbody{padding:22px}
 .dfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
 .dfoot .sp{flex:1}
 details.sec{border-top:1px solid var(--line);padding:14px 0}
 details.sec summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}
-.switch input{width:22px;height:22px;min-height:0;flex:none}
+.switch input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--acc)}
 .switch span{font-weight:600;font-size:15px}
 
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;max-width:calc(100vw - 32px);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+footer.note .applinks a{color:inherit}
 footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
 @media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.field .k{width:70px}header.top .acts .lbl{display:none}}
 </style>
@@ -197,7 +207,7 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
     <div class="heard" id="heard"></div>
     <div class="try" id="try"></div>
     <form class="cmd" id="fCmd" autocomplete="off">
-      <input id="cmd" placeholder="…or type: “insta”, “add netflix”, “lock”" aria-label="Type a command">
+      <input id="cmd" placeholder="…or type a name, like “insta”" aria-label="Type a command">
       <button class="btn">Go</button>
     </form>
   </section>
@@ -212,6 +222,7 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
   <ul class="list" id="list"></ul>
 
   <footer class="note">
+    <span class="applinks"><a href="/">Vocal Vault home</a> · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a></span><br>
     Encrypted with AES-256-GCM; key derived from your master password with PBKDF2-SHA256 (600,000 rounds). Your passwords are encrypted on this device before anything is synced, so the server only ever stores scrambled data. Chrome and Edge send your <em>spoken audio</em> to their speech service to turn it into text, so you only ever say the key name, never the password. Auto-locks after inactivity; copied passwords are cleared from the clipboard after 30 seconds. Press <kbd>V</kbd> to talk, <kbd>/</kbd> to type.
   </footer>
 </div></main>
@@ -239,13 +250,13 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
 </dialog>
 
 <!-- settings dialog -->
-<dialog id="dSet"><div class="dbody">
-  <h2>Settings</h2>
+<dialog id="dSet" aria-labelledby="setTitle"><div class="dbody">
+  <div class="dhead"><h2 id="setTitle">Settings</h2><button class="xbtn" type="button" id="bSetX" aria-label="Close settings">✕</button></div>
   <details class="sec" id="acctBox" open style="border-top:0"><summary>Account &amp; sync</summary>
     <div id="acctOut">
       <p class="small mute">Use your vault on every device. Everything is encrypted here before upload, so nobody else can read it, including us.</p>
       <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" maxlength="200">
-      <label for="aPw">Master password</label><input id="aPw" type="password" autocomplete="current-password">
+      <label for="acctPw">Master password</label><input id="acctPw" type="password" autocomplete="current-password">
       <div class="hint">Your account uses your master password. The server only receives a scrambled version of it.</div>
       <div class="err" id="aErr" role="alert"></div>
       <div class="row2" style="margin-top:8px"><button class="btn pri" id="bCreate">Create account</button><button class="btn" id="bSignIn">Sign in</button></div>
@@ -356,6 +367,8 @@ function score(query,e){
     if(n.length>=3&&full.includes(' '+n+' '))s=Math.max(s,.96);
     const nt=n.split(' ');let hit=0;for(const t of nt){let m=0;for(const u of qt)m=Math.max(m,sim(t,u));hit+=m}
     s=Math.max(s,hit/nt.length*.92);
+    let qcov=0;for(const u of qt){let m=0;for(const t of nt)m=Math.max(m,sim(t,u));qcov+=m}qcov/=qt.length;
+    if(qcov>=.9)s=Math.max(s,.75+.2*Math.min(1,qt.length/nt.length));
     best=Math.max(best,s);
   }
   return best;
@@ -377,6 +390,25 @@ function intent(text){
 /* ---------- speech out ---------- */
 const SYM={'!':'exclamation mark','@':'at sign','#':'hash','$':'dollar','%':'percent','^':'caret','&':'ampersand','*':'star','(':'open bracket',')':'close bracket','-':'dash','_':'underscore','=':'equals','+':'plus','.':'dot',',':'comma','?':'question mark','/':'slash','\\':'backslash',':':'colon',';':'semicolon','~':'tilde','[':'open square bracket',']':'close square bracket','{':'open curly bracket','}':'close curly bracket','<':'less than','>':'greater than','|':'pipe','"':'double quote',"'":'apostrophe','`':'backtick',' ':'space'};
 function spell(p){return[...p].map(c=>/[A-Z]/.test(c)?'capital '+c:/[a-z0-9]/.test(c)?c:(SYM[c]||c)).join(', ')}
+/* speak, then continue (e.g. listen again) once the sentence has finished */
+function sayThen(t,next){
+  let fired=false;const go=()=>{if(fired)return;fired=true;if(next)setTimeout(next,250)};
+  if(!prefs.speak||!('speechSynthesis' in window)){go();return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=prefs.lang;u.rate=1.02;u.onend=go;u.onerror=go;speechSynthesis.speak(u);setTimeout(go,2000+t.length*85)}catch{go()}
+}
+let convo={tries:0,pick:null},viaVoice=false;
+const resetConvo=()=>{convo={tries:0,pick:null}};
+const exampleKey=()=>(vault&&vault.entries[0]&&vault.entries[0].keyName)||'insta';
+function askAgain(spoken,status){
+  setStatus(status);
+  if(!viaVoice){say(spoken.replace(/ Say another name\.| Which account\?$/,''));return} // typed: answer, but don't open the mic
+  if(convo.tries>=2){resetConvo();sayThen('Okay. You can also type the name below.');return}
+  convo.tries++;
+  sayThen(spoken,()=>{if(vault&&!document.hidden&&!listening)listen(true)});
+}
+const ORD_W=[/\b(first|1st)\b/,/\b(second|2nd)\b/,/\b(third|3rd)\b/],ORD_N=[/\b(one|1)\b/,/\b(two|2)\b/,/\b(three|3)\b/];
+function ordinalPick(text,cands){const t=String(text).toLowerCase();for(const set of [ORD_W,ORD_N]){const i=set.findIndex(re=>re.test(t));if(i>=0&&cands[i])return cands[i]}return null}
+const listNames=es=>es.length===2?`${es[0].service} or ${es[1].service}`:es.slice(0,-1).map(e=>e.service).join(', ')+`, or ${es[es.length-1].service}`;
 function say(t,force){if((!prefs.speak&&!force)||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=prefs.lang;u.rate=force?.85:1.02;speechSynthesis.speak(u)}catch{}}
 
 /* ---------- clipboard ---------- */
@@ -428,36 +460,54 @@ function setStatus(t,heard){const s=$('#status');s.textContent=t;s.classList.tog
 async function handle(text,alts){
   if(!vault)return;
   alts=(alts&&alts.length?alts:[text]).filter(Boolean);
+  // answering "Did you mean A or B?"
+  if(convo.pick){
+    const cands=convo.pick;let pick=ordinalPick(text,cands);
+    if(!pick){const r=cands.map(e=>({e,s:Math.max(...alts.map(q=>score(q,e)))})).sort((a,b)=>b.s-a.s);if(r[0]&&r[0].s>=.45&&(!r[1]||r[0].s-r[1].s>.05))pick=r[0].e}
+    if(pick){resetConvo();return found(pick,[])}
+    return askAgain(`Say ${listNames(cands)}.`,'Which one?');
+  }
   const it=intent(text);
-  if(it.type==='lock'){say('Locked');lock();return}
-  if(it.type==='add'){openEntry(null,it.name);setStatus(it.name?`Adding “${it.name}”`:'Adding a new account');return}
-  if(!vault.entries.length){setStatus('Your vault is empty');say('Your vault is empty. Add an account first.');return}
+  if(it.type==='lock'){resetConvo();say('Locked');lock();return}
+  if(it.type==='add'){resetConvo();openEntry(null,it.name);setStatus(it.name?`Adding “${it.name}”`:'Adding a new account');return}
+  if(!vault.entries.length){resetConvo();setStatus('Your vault is empty');say('Your vault is empty. Add an account first.');return}
+  if(!core(text).length)return askAgain(`Which account? Say its name, like ${exampleKey()}.`,'Which account?');
   const r=findBest(alts);
-  if(!r.length){renderAnswer(null);setStatus('No match found');say(`I couldn't find ${core(text).join(' ')||'that'}.`);return}
-  const top=r[0],others=r.slice(1,4).filter(x=>top.s-x.s<.15).map(x=>x.e);
-  renderAnswer(top.e,others);
-  let copied=false;if(prefs.auto)copied=await copy(top.e.password,`${top.e.service} password copied`);
-  setStatus(`Found ${top.e.service}`);
-  if(prefs.read)say(`${top.e.service}. Password: ${spell(top.e.password)}`,true);
-  else say(`Found ${top.e.service}.${copied?' Password copied.':''}`);
+  if(!r.length){renderAnswer(null);const w=core(text).join(' ');return askAgain(`I couldn't find ${w}. Say another name.`,`No match for “${w}”`)}
+  const top=r[0],close=r.slice(1,3).filter(x=>top.s-x.s<.06).map(x=>x.e);
+  if(close.length){
+    const cands=[top.e,...close];convo.pick=cands;renderAnswer(top.e,close);
+    return askAgain(`Did you mean ${listNames(cands)}?`,'Which one did you mean?');
+  }
+  resetConvo();
+  found(top.e,r.slice(1,4).filter(x=>top.s-x.s<.15).map(x=>x.e));
+}
+async function found(e,others){
+  renderAnswer(e,others);
+  let copied=false;if(prefs.auto)copied=await copy(e.password,`${e.service} password copied`);
+  setStatus(`Found ${e.service}`);
+  if(prefs.read)say(`${e.service}. Password: ${spell(e.password)}`,true);
+  else say(`Found ${e.service}.${copied?' Password copied.':' Tap copy to use it.'}`);
   $('#answer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});
 }
 
 /* ---------- speech in ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,listening=false;
-function listen(){
+let rec=null,listening=false,stopping=false;
+function listen(fromConvo){
   if(!vault)return;
+  if(fromConvo!==true)resetConvo();
   if(!SR){setStatus('Voice isn\u2019t supported in this browser','Use Chrome, Edge or Safari — or type below.');$('#cmd').focus();return}
-  if(listening){try{rec.stop()}catch{}return}
+  if(listening){stopping=true;try{rec.stop()}catch{}return}
+  stopping=false;
   try{speechSynthesis&&speechSynthesis.cancel()}catch{}
   rec=new SR();rec.lang=prefs.lang;rec.interimResults=true;rec.maxAlternatives=4;rec.continuous=false;
   let done=false;
-  rec.onstart=()=>{listening=true;$('#orb').classList.add('on');setStatus('Listening…','')};
+  rec.onstart=()=>{listening=true;$('#orb').classList.add('on');setStatus('Listening…',convo.pick?listNames(convo.pick)+'?':'Say an account name, like \u201c'+exampleKey()+'\u201d')};
   rec.onresult=ev=>{let txt='';for(const r of ev.results)txt+=r[0].transcript;$('#heard').textContent='“'+txt.trim()+'”';
-    const last=ev.results[ev.results.length-1];if(last.isFinal&&!done){done=true;const alts=[...last].map(a=>a.transcript);handle(txt,[txt,...alts])}};
-  rec.onerror=ev=>{const m={'not-allowed':micHelp(),'service-not-allowed':'Speech service unavailable — type instead','no-speech':'Didn\u2019t hear anything — try again','audio-capture':'No microphone found','network':'Speech service needs a connection — type instead'}[ev.error]||('Voice error: '+ev.error);setStatus(m)};
-  rec.onend=()=>{listening=false;$('#orb').classList.remove('on');if(!done&&$('#status').textContent==='Listening…')setStatus('Tap and say a key name')};
+    const last=ev.results[ev.results.length-1];if(last.isFinal&&!done){done=true;viaVoice=true;const alts=[...last].map(a=>a.transcript);handle(txt,[txt,...alts])}};
+  rec.onerror=ev=>{viaVoice=true;done=true;if(ev.error==='no-speech')return askAgain(convo.pick?`Say ${listNames(convo.pick)}.`:'I didn\u2019t catch that. Which account?','Didn\u2019t hear anything');const m={'not-allowed':micHelp(),'service-not-allowed':'Speech service unavailable — type instead','no-speech':'Didn\u2019t hear anything — try again','audio-capture':'No microphone found','network':'Speech service needs a connection — type instead'}[ev.error]||('Voice error: '+ev.error);setStatus(m)};
+  rec.onend=()=>{listening=false;$('#orb').classList.remove('on');if(!done&&stopping){done=true;setStatus('Stopped. Tap the mic to try again.')}if(!done){done=true;viaVoice=true;askAgain('I didn\u2019t catch that. Which account?','Didn\u2019t hear anything')}};
   try{rec.start()}catch{setStatus('Couldn\u2019t start the microphone')}
 }
 
@@ -471,7 +521,7 @@ function openEntry(e,preName){
   $('#ePw').value=e?e.password:'';$('#ePw').type='password';$('#eShow').textContent='Show';$('#eNotes').value=e?e.notes||'':'';
   $('#eErr').textContent='';$('#eDel').classList.toggle('hidden',!e);$('#eDel').textContent='Delete';delete $('#eDel').dataset.armed;
   paintMeter($('#eMeter'),$('#eHint'),$('#ePw').value);
-  $('#dEntry').showModal();(e||preName?$('#eUser'):$('#eService')).focus();
+  $('#dEntry').showModal();entrySnap=entryState();(e||preName?$('#eUser'):$('#eService')).focus();
 }
 $('#ePw').addEventListener('input',()=>paintMeter($('#eMeter'),$('#eHint'),$('#ePw').value));
 $('#eShow').onclick=()=>{const p=$('#ePw');p.type=p.type==='password'?'text':'password';$('#eShow').textContent=p.type==='password'?'Show':'Hide'};
@@ -515,12 +565,12 @@ $('#list').addEventListener('click',ev=>{
   else if(act==='edit')openEntry(e);
   else{renderAnswer(e);$('#answer').scrollIntoView({block:'nearest'})}
 });
-$('#try').addEventListener('click',ev=>{const c=ev.target.closest('[data-say]');if(c){$('#heard').textContent='“'+c.dataset.say+'”';handle(c.dataset.say)}});
+$('#try').addEventListener('click',ev=>{const c=ev.target.closest('[data-say]');if(c){viaVoice=false;resetConvo();$('#heard').textContent='“'+c.dataset.say+'”';handle(c.dataset.say)}});
 $('#search').addEventListener('input',renderList);
 $('#orb').onclick=listen;
 $('#bAdd').onclick=()=>openEntry(null);
 $('#bLock').onclick=()=>lock();
-$('#fCmd').addEventListener('submit',ev=>{ev.preventDefault();const v=$('#cmd').value.trim();if(!v)return;$('#heard').textContent='“'+v+'”';$('#cmd').value='';handle(v)});
+$('#fCmd').addEventListener('submit',ev=>{ev.preventDefault();const v=$('#cmd').value.trim();if(!v)return;$('#heard').textContent='“'+v+'”';$('#cmd').value='';viaVoice=false;handle(v)});
 document.addEventListener('keydown',ev=>{
   if(!vault||document.querySelector('dialog[open]'))return;
   const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
@@ -588,7 +638,7 @@ $('#sImport').addEventListener('change',async ev=>{
 const ACCOUNT='vv.account.v1',SYNCST='vv.syncstate.v1',NOTICE='vv.notice.v1';
 const getAccount=()=>{try{return JSON.parse(lsGet(ACCOUNT))}catch{return null}};
 const setAccount=a=>a?lsSet(ACCOUNT,JSON.stringify(a)):lsDel(ACCOUNT);
-const ERRS={bad_login:'Wrong email or master password.',offline:'No internet connection.',rate_limited:'Too many attempts. Wait a minute and try again.',password:'That master password doesn’t open this account’s vault.',exists:'An account with this email already exists — use Sign in.'};
+const ERRS={bad_login:'Wrong email or master password.',offline:'No internet connection.',rate_limited:'Too many attempts. Wait a minute and try again.',password:'That master password doesn’t open this account’s vault.',exists:'An account with this email already exists — use Sign in.',subscription_active:'Cancel your subscription first (Manage subscription), then delete your account.'};
 const errMsg=e=>ERRS[e&&(e.code||e.message)]||(e&&e.message)||'Something went wrong.';
 async function freshAccount(){const a=getAccount();if(!a)return null;const f=await VVSync.fresh(a);if(f!==a)setAccount(f);return f}
 let syncT=null,syncing=null;
@@ -626,7 +676,7 @@ async function renderAccount(){
   try{const pl=VVSync.describePlan(await VVSync.status(await freshAccount()));$('#aPlan').textContent=pl.label;$('#bUpgrade').classList.toggle('hidden',!pl.upgrade);$('#bManage').classList.toggle('hidden',!pl.manage)}catch(e){$('#aPlan').textContent=e.code==='offline'?'Offline':''}
 }
 async function connectAccount(create){
-  const email=$('#aEmail').value.trim(),pw=$('#aPw').value,err=$('#aErr');err.textContent='';
+  const email=$('#aEmail').value.trim(),pw=$('#acctPw').value,err=$('#aErr');err.textContent='';
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Enter a valid email.';return}
   if(!pw){err.textContent='Enter your master password.';return}
   if(create){try{await openBlob(JSON.parse(lsGet(STORE)),pw)}catch{err.textContent='That isn’t this vault’s master password. Your account must use the same one.';return}}
@@ -634,13 +684,13 @@ async function connectAccount(create){
   try{
     const r=await VVSync.connect({email,masterPw:pw,create,local:{key,salt,iter,data:vault}});
     key=r.key;salt=r.salt;iter=r.iter;vault=r.data;lsSet(STORE,JSON.stringify(r.blob));setAccount(r.session);lsDel(SYNCST);saveSess();
-    $('#aPw').value='';renderList();toast(r.created?'Account created — your 14-day Pro trial has started':'Signed in — vault synced');
+    $('#acctPw').value='';renderList();toast(r.created?'Account created — your 14-day Pro trial has started':'Signed in — vault synced');
     await syncNow();renderAccount();
   }catch(e){err.textContent=errMsg(e)}
   finally{$('#bCreate').disabled=$('#bSignIn').disabled=false;btn.textContent=label}
 }
 $('#bCreate').onclick=()=>connectAccount(true);
-$('#bUpgrade').onclick=async()=>{try{location.href=VVSync.upgradeUrl(await freshAccount(),'yearly',location.origin)}catch(e){toast(errMsg(e))}};
+$('#bUpgrade').onclick=async()=>{try{location.href=VVSync.upgradeUrl(await freshAccount(),'yearly')}catch(e){toast(errMsg(e))}};
 $('#bManage').onclick=async()=>{const b=$('#bManage');b.disabled=true;b.textContent='Opening\u2026';
   try{location.href=await VVSync.portalUrl(await freshAccount())}
   catch(e){toast(e.code==='no_subscription'?'No subscription found yet. It can take a minute after paying.':e.code==='billing_not_configured'?'Billing isn\u2019t switched on yet.':errMsg(e))}
@@ -678,6 +728,22 @@ function micHelp(){
 /* ---------- settings ---------- */
 $('#bSettings').onclick=()=>{$('#pLang').value=prefs.lang;if(!$('#pLang').value)$('#pLang').value='en-US';$('#pLock').value=String(prefs.lock);$('#pSpeak').checked=prefs.speak;$('#pRead').checked=prefs.read;$('#pAuto').checked=prefs.auto;for(const id of ['#cErr','#iErr','#aErr'])$(id).textContent='';renderAccount();$('#dSet').showModal()};
 $('#bSetClose').onclick=()=>$('#dSet').close();
+$('#bSetX').onclick=()=>$('#dSet').close();
+// click outside a dialog closes it; the account editor keeps unsaved changes safe
+let entrySnap='';
+const entryState=()=>[...document.querySelectorAll('#fEntry input,#fEntry textarea')].map(i=>i.value).join('\u0000');
+const entryDirty=()=>$('#dEntry').open&&entryState()!==entrySnap;
+function nudge(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');$('#eErr').textContent='You have unsaved changes. Save them, or press Cancel to discard.'}
+for(const d of document.querySelectorAll('dialog')){
+  d.addEventListener('click',e=>{
+    if(e.target!==d)return;
+    const r=d.getBoundingClientRect();
+    if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;
+    if(d.id==='dEntry'&&entryDirty())return nudge(d);
+    d.close();
+  });
+  d.addEventListener('cancel',e=>{if(d.id==='dEntry'&&entryDirty()){e.preventDefault();nudge(d)}});
+}
 $('#pLang').onchange=e=>{prefs.lang=e.target.value;savePrefs()};
 $('#pLock').onchange=e=>{prefs.lock=+e.target.value;savePrefs()};
 $('#pSpeak').onchange=e=>{prefs.speak=e.target.checked;savePrefs()};

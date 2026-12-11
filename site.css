@@ -16,11 +16,12 @@ h3{font-size:20px;letter-spacing:-.01em}
 p{margin:0}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
 .mute{color:var(--mute)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1 inherit;text-decoration:none;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px;line-height:1;font-family:inherit;text-decoration:none;cursor:pointer;white-space:nowrap;touch-action:manipulation}
 .btn:hover{border-color:var(--mute)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{background:var(--acc2);border-color:var(--acc2)}
 .btn:disabled{opacity:.6;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
 kbd{font:600 .82em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:2px 7px;background:var(--card);white-space:nowrap}
 
 /* nav */

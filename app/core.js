@@ -68,6 +68,9 @@ const VV = (() => {
       let s = Math.max(sim(qc, n), sim(qc.replace(/ /g, ''), n.replace(/ /g, '')));
       if (n.length >= 3 && full.includes(' ' + n + ' ')) s = Math.max(s, .96);
       const nt = n.split(' '); let hit = 0; for (const t of nt) { let m = 0; for (const u of qt) m = Math.max(m, sim(t, u)); hit += m; }
+      let qcov = 0; for (const u of qt) { let m = 0; for (const t of nt) m = Math.max(m, sim(t, u)); qcov += m; }
+      qcov /= qt.length;
+      if (qcov >= .9) s = Math.max(s, .75 + .2 * Math.min(1, qt.length / nt.length)); // "gmail" -> "gmail work"
       best = Math.max(best, s, hit / nt.length * .92);
     }
     return best;

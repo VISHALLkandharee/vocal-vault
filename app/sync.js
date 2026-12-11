@@ -34,7 +34,7 @@ const VVSync = (() => {
     const text = await res.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch { }
     if (!res.ok) {
       const m = (data && (data.message || data.msg || data.error_description || data.error)) || ('HTTP ' + res.status);
-      const code = data && (data.message === 'conflict' ? 'conflict' : data.message === 'plan_required' ? 'plan_required'
+      const code = data && (data.message === 'conflict' ? 'conflict' : data.message === 'plan_required' ? 'plan_required' : data.message === 'subscription_active' ? 'subscription_active'
         : data.error_code === 'invalid_credentials' || data.error === 'invalid_grant' ? 'bad_login'
         : data.error_code === 'user_already_exists' ? 'exists'
         : data.error_code === 'email_not_confirmed' ? 'unconfirmed'
