@@ -330,7 +330,7 @@ function uid(){return crypto.randomUUID?crypto.randomUUID():[...crypto.getRandom
 function lsGet(k){try{return localStorage.getItem(k)}catch{return null}}
 function lsSet(k,v){localStorage.setItem(k,v)}
 function lsDel(k){try{localStorage.removeItem(k)}catch{}}
-let toastT;function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),ms)}
+let toastT;function toast(m,ms=2600){const t=$('#toast');const d=document.querySelector('dialog[open]');if(t.parentNode!==(d||document.body))(d||document.body).appendChild(t);t.textContent=m;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),ms)}
 function colorFor(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]}
 function show(id){for(const s of ['#scrUnsupported','#scrSetup','#scrUnlock','#scrApp'])$(s).classList.toggle('hidden',s!==id)}
 
@@ -635,10 +635,12 @@ $('#sImport').addEventListener('change',async ev=>{
 
 
 /* ---------- account & sync ---------- */
-const ACCOUNT='vv.account.v1',SYNCST='vv.syncstate.v1',NOTICE='vv.notice.v1';
+const ACCOUNT='vv.account.v1',SYNCST='vv.syncstate.v1',NOTICE='vv.notice.v1',OWNER='vv.owner.v1'; // OWNER: id of the account this device's vault belongs to
 const getAccount=()=>{try{return JSON.parse(lsGet(ACCOUNT))}catch{return null}};
 const setAccount=a=>a?lsSet(ACCOUNT,JSON.stringify(a)):lsDel(ACCOUNT);
-const ERRS={bad_login:'Wrong email or master password.',offline:'No internet connection.',rate_limited:'Too many attempts. Wait a minute and try again.',password:'That master password doesn’t open this account’s vault.',exists:'An account with this email already exists — use Sign in.',subscription_active:'Cancel your subscription first (Manage subscription), then delete your account.'};
+const setOwner=s=>{const u=s&&VVSync.uidOf(s);if(u)lsSet(OWNER,u)};
+{const a=getAccount();if(a&&!lsGet(OWNER))setOwner(a)} // devices linked before this version
+const ERRS={bad_login:'Wrong email or master password.',offline:'No internet connection.',rate_limited:'Too many attempts. Wait a minute and try again.',password:'That master password doesn’t open this account’s vault.',exists:'An account with this email already exists — use Sign in.',subscription_active:'Cancel your subscription first (Manage subscription), then delete your account.',billing_permission:'Couldn’t end your subscription, so nothing was deleted. Try again later or email vk@vishallkumar.com.',paddle_error:'Couldn’t reach billing to end your subscription, so nothing was deleted. Try again in a minute.',billing_not_configured:'Billing isn’t available right now, so nothing was deleted. Try again later.',delete_failed:'Your subscription has ended, but the account couldn’t be deleted. Tap Delete again to finish.',other_account:'This device’s vault belongs to a different account. Sign in with that account, or erase this vault first (Settings → Erase vault).'};
 const errMsg=e=>ERRS[e&&(e.code||e.message)]||(e&&e.message)||'Something went wrong.';
 async function freshAccount(){const a=getAccount();if(!a)return null;const f=await VVSync.fresh(a);if(f!==a)setAccount(f);return f}
 let syncT=null,syncing=null;
@@ -679,11 +681,12 @@ async function connectAccount(create){
   const email=$('#aEmail').value.trim(),pw=$('#acctPw').value,err=$('#aErr');err.textContent='';
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Enter a valid email.';return}
   if(!pw){err.textContent='Enter your master password.';return}
+  if(create&&lsGet(OWNER)){err.textContent='This vault is already linked to an account. Sign in to that account instead.';return}
   if(create){try{await openBlob(JSON.parse(lsGet(STORE)),pw)}catch{err.textContent='That isn’t this vault’s master password. Your account must use the same one.';return}}
   const btn=create?$('#bCreate'):$('#bSignIn'),label=btn.textContent;$('#bCreate').disabled=$('#bSignIn').disabled=true;btn.textContent='Working…';
   try{
-    const r=await VVSync.connect({email,masterPw:pw,create,local:{key,salt,iter,data:vault}});
-    key=r.key;salt=r.salt;iter=r.iter;vault=r.data;lsSet(STORE,JSON.stringify(r.blob));setAccount(r.session);lsDel(SYNCST);saveSess();
+    const r=await VVSync.connect({email,masterPw:pw,create,local:{key,salt,iter,data:vault},owner:lsGet(OWNER)});
+    key=r.key;salt=r.salt;iter=r.iter;vault=r.data;lsSet(STORE,JSON.stringify(r.blob));setAccount(r.session);setOwner(r.session);lsDel(SYNCST);saveSess();
     $('#acctPw').value='';renderList();toast(r.created?'Account created — your 14-day Pro trial has started':'Signed in — vault synced');
     await syncNow();renderAccount();
   }catch(e){err.textContent=errMsg(e)}
@@ -697,15 +700,35 @@ $('#bManage').onclick=async()=>{const b=$('#bManage');b.disabled=true;b.textCont
   finally{b.disabled=false;b.textContent='Manage subscription'}};
 $('#bSignIn').onclick=()=>connectAccount(false);
 $('#bSyncNow').onclick=async()=>{$('#aSync').textContent='Syncing…';const r=await syncNow();if(r&&r.error)toast(errMsg(r));renderAccount()};
-$('#bSignOut').onclick=()=>{const a=getAccount();if(a)VVSync.signOut(a);setAccount(null);lsDel(SYNCST);renderAccount();toast('Signed out. Your passwords stay on this device.')};
-$('#bDelAcct').onclick=async()=>{const b=$('#bDelAcct');if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again: delete account and cloud copy';return}
-  try{await VVSync.deleteAccount(await freshAccount());setAccount(null);lsDel(SYNCST);toast('Account deleted. Your passwords stay on this device.')}catch(e){toast(errMsg(e))}
+const SO_LABEL='Sign out';
+function resetSignOut(){const b=$('#bSignOut');delete b.dataset.armed;b.disabled=false;b.textContent=SO_LABEL}
+$('#dSet').addEventListener('close',resetSignOut);
+$('#dSet').addEventListener('close',()=>{const b=$('#bDelAcct');if(!b.disabled){delete b.dataset.armed;b.textContent='Delete account and cloud copy'}});
+// Signing out removes this account's vault from the device (it stays in the cloud), so the next person or account starts clean.
+$('#bSignOut').onclick=async()=>{const b=$('#bSignOut');
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again: sign out and remove from this device';return}
+  if(b.dataset.armed==='1'){b.disabled=true;b.textContent='Saving to cloud…';const r=await syncNow();b.disabled=false;
+    if(!r||r.error||r.planRequired){b.dataset.armed='2';b.textContent='Not saved to cloud: tap again to remove anyway';
+      toast(r&&r.planRequired?'Sync is paused, so recent changes aren’t in the cloud. Download a backup first if you need them.':'Couldn’t save to the cloud. Download a backup first if you need recent changes.',6000);return}}
+  const a=getAccount();if(a)VVSync.signOut(a);
+  for(const k of [STORE,FAIL,ACCOUNT,SYNCST,NOTICE,OWNER])lsDel(k);
+  lock();resetSignOut();$('#uErr').textContent='';show('#scrSetup');toast('Signed out. This device’s vault was removed; sign in to get it back.',4000)};
+const LIVE_SUB=['active','trialing','past_due','paused'];
+$('#bDelAcct').onclick=async()=>{const b=$('#bDelAcct');
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again: delete account and cloud copy';
+    // If they pay for Pro, say plainly that deleting also ends the plan now.
+    try{const s=await VVSync.status(await freshAccount());if(b.dataset.armed&&s&&s.has_subscription&&LIVE_SUB.includes(s.subscription_status)){b.textContent='Tap again: end Pro now and delete account';toast('Deleting also ends your Pro plan right away, with no more charges.',5000)}}catch{}
+    return}
+  b.disabled=true;b.textContent='Deleting…';
+  try{const r=await VVSync.deleteAccount(await freshAccount());setAccount(null);lsDel(SYNCST);lsDel(OWNER);
+    toast(r&&r.canceled?'Account deleted and Pro plan ended. Your passwords stay on this device.':'Account deleted. Your passwords stay on this device.',5000)}catch(e){toast(errMsg(e),6000)}
+  b.disabled=false;
   delete b.dataset.armed;b.textContent='Delete account and cloud copy';renderAccount()};
 $('#fSetupIn').addEventListener('submit',async ev=>{
   ev.preventDefault();$('#siErr').textContent='';$('#siBtn').disabled=true;$('#siBtn').textContent='Signing in…';
   try{
     const r=await VVSync.connect({email:$('#siEmail').value.trim(),masterPw:$('#siPw').value,create:false,local:null});
-    key=r.key;salt=r.salt;iter=r.iter;vault=r.data;lsSet(STORE,JSON.stringify(r.blob));setAccount(r.session);$('#siPw').value='';
+    key=r.key;salt=r.salt;iter=r.iter;vault=r.data;lsSet(STORE,JSON.stringify(r.blob));setAccount(r.session);setOwner(r.session);$('#siPw').value='';
     enterApp();toast(`Signed in — ${vault.entries.length} account${vault.entries.length===1?'':'s'} downloaded`);
   }catch(e){$('#siErr').textContent=errMsg(e)}
   finally{$('#siBtn').disabled=false;$('#siBtn').textContent='Sign in and download my vault'}
@@ -777,7 +800,7 @@ $('#bImport').onclick=async()=>{
   }catch(err){$('#iErr').textContent=err.message==='password'?'Wrong password for that backup.':'That file isn\u2019t a valid Vocal Vault backup.'}
   finally{$('#bImport').disabled=false}
 };
-$('#bWipe').onclick=()=>{if($('#wConfirm').value.trim()!=='ERASE'){toast('Type ERASE to confirm');return}lsDel(STORE);lsDel(FAIL);lsDel(ACCOUNT);lsDel(SYNCST);key=null;vault=null;$('#dSet').close();$('#wConfirm').value='';show('#scrSetup');toast('Vault erased')};
+$('#bWipe').onclick=()=>{if($('#wConfirm').value.trim()!=='ERASE'){toast('Type ERASE to confirm');return}lsDel(STORE);lsDel(FAIL);lsDel(ACCOUNT);lsDel(SYNCST);lsDel(OWNER);lsDel(NOTICE);key=null;vault=null;$('#dSet').close();$('#wConfirm').value='';show('#scrSetup');toast('Vault erased')};
 
 /* ---------- install (PWA) ---------- */
 let installEvt=null;

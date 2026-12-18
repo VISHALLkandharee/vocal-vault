@@ -64,7 +64,8 @@ const VVSync = (() => {
   async function getVault(sess) { const r = await req('/rest/v1/vaults?select=blob,version,updated_at', { token: sess.access }); return r && r[0] || null; }
   const saveVault = (sess, blob, expected) => req('/rest/v1/rpc/save_vault', { method: 'POST', token: sess.access, body: { p_blob: blob, p_expected: expected } });
   const status = sess => req('/rest/v1/rpc/account_status', { method: 'POST', token: sess.access, body: {} });
-  const deleteAccount = sess => req('/rest/v1/rpc/delete_account', { method: 'POST', token: sess.access, body: {} });
+  // Ends any live Paddle subscription immediately, then deletes the account and its cloud copy (server side).
+  const deleteAccount = sess => req('/functions/v1/delete-account', { method: 'POST', token: sess.access, body: {} });
 
   /* ---------- merge: newest edit wins per entry; deletions are remembered as tombstones ---------- */
   function merge(a, b) {
@@ -113,13 +114,15 @@ const VVSync = (() => {
 
   /* ---------- connect a device: create account or sign in, then reconcile with what's already here ----------
      local: { key, salt, iter, data } or null (fresh device). Returns { session, key, salt, iter, data, blob, created } */
-  async function connect({ email, masterPw, create, local }) {
+  async function connect({ email, masterPw, create, local, owner }) {
     const hash = await authHash(masterPw, email);
     let session, created = false;
     if (create) {
       try { session = await signUp(email, hash); created = true; }
       catch (e) { if (e.code !== 'exists') throw e; session = await signIn(email, hash); }
     } else session = await signIn(email, hash);
+    // never merge a vault that belongs to one account into another account
+    if (local && owner && uidOf(session) !== owner) { await signOut(session); throw new SyncError('other_account', 'This device’s vault belongs to a different account.'); }
     const remote = await getVault(session);
     if (!remote) {
       if (!local) throw new SyncError('no_vault', 'This account has no vault yet. Create one on the device where your passwords are.');
