@@ -211,7 +211,7 @@
 <section class="band" id="pricing" style="background:var(--card2)"><div class="wrap">
   <p class="kicker">Pricing</p>
   <h2>Free on one device. Pro everywhere.</h2>
-  <div class="toggle" role="group" aria-label="Billing period"><button type="button" id="tMonthly" aria-pressed="true">Monthly</button><button type="button" id="tYearly" aria-pressed="false">Yearly <em>save 33%</em></button></div>
+  <div class="toggle" role="group" aria-label="Billing period"><button type="button" id="tMonthly" aria-pressed="true">Monthly</button><button type="button" id="tYearly" aria-pressed="false">Yearly <em>save 40%</em></button></div>
   <div class="plans">
     <div class="plan">
       <h3>Free</h3>
@@ -228,7 +228,7 @@
     <div class="plan pro">
       <span class="tag">14 days free</span>
       <h3>Pro</h3>
-      <div class="price" id="proPrice">$3 <small>/ month</small></div>
+      <div class="price" id="proPrice">$4.99 <small>/ month</small></div>
       <p class="sub" id="proSub">Billed monthly. Cancel anytime.</p>
       <ul>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>Everything in Free</li>
@@ -276,8 +276,8 @@
   const price = document.getElementById('proPrice'), sub = document.getElementById('proSub');
   function setPeriod(yearly) {
     m.setAttribute('aria-pressed', String(!yearly)); y.setAttribute('aria-pressed', String(yearly));
-    price.innerHTML = yearly ? '$24 <small>/ year</small>' : '$3 <small>/ month</small>';
-    sub.textContent = yearly ? 'Billed yearly — $2 a month. Cancel anytime.' : 'Billed monthly. Cancel anytime.';
+    price.innerHTML = yearly ? '$36 <small>/ year</small>' : '$4.99 <small>/ month</small>';
+    sub.textContent = yearly ? 'Billed yearly — $3 a month. Cancel anytime.' : 'Billed monthly. Cancel anytime.';
   }
   m.addEventListener('click', () => setPeriod(false)); y.addEventListener('click', () => setPeriod(true));
 }
