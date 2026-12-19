@@ -186,10 +186,14 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
   <form id="fUnlock" autocomplete="off">
     <label for="uPw">Master password</label>
     <input id="uPw" type="password" autocomplete="off" data-lpignore="true" data-1p-ignore required autofocus>
-    <div class="hint">Only your master password is needed here. Your email is only used for sync, in Settings.</div>
+    <div class="hint" id="uWho">Only your master password is needed here. Your email is only used for sync, in Settings.</div>
     <div class="err" id="uErr" role="alert"></div>
     <button class="btn pri" style="width:100%;margin-top:8px" id="uBtn">Unlock</button>
   </form>
+  <details class="sec" style="margin-top:14px;border:0;padding:0" id="uForgot"><summary class="small mute">Forgot your master password?</summary>
+    <p class="small mute" style="margin:8px 0" id="uForgotTxt">Nobody can reset it, not even us, because it’s the only key to your encrypted passwords. You can remove this vault from this device and start over. The passwords in it will be lost unless you have a backup file.</p>
+    <div class="inline"><input id="uWipeConfirm" placeholder="Type ERASE" autocapitalize="characters" spellcheck="false" aria-label="Type ERASE to confirm"><button type="button" class="btn danger" id="uWipe">Remove vault</button></div>
+  </details>
 </div></section>
 
 <!-- app -->
@@ -360,7 +364,7 @@ function lsSet(k,v){localStorage.setItem(k,v)}
 function lsDel(k){try{localStorage.removeItem(k)}catch{}}
 let toastT;function toast(m,ms=2600){const t=$('#toast');const ds=document.querySelectorAll('dialog[open]'),d=ds[ds.length-1];if(t.parentNode!==(d||document.body))(d||document.body).appendChild(t);t.textContent=m;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),ms)}
 function colorFor(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]}
-function show(id){for(const s of ['#scrUnsupported','#scrSetup','#scrUnlock','#scrApp'])$(s).classList.toggle('hidden',s!==id)}
+function show(id){for(const s of ['#scrUnsupported','#scrSetup','#scrUnlock','#scrApp'])$(s).classList.toggle('hidden',s!==id);if(id==='#scrUnlock')try{renderUnlockWho()}catch{}}
 
 /* ---------- prefs (not secret) ---------- */
 const prefs=Object.assign({lang:navigator.language&&/^(en|ur|hi|ar|es|fr|de)/.test(navigator.language)?navigator.language:'en-US',lock:15,speak:true,read:false,auto:true},(()=>{try{return JSON.parse(lsGet(PREFS))||{}}catch{return{}}})());
@@ -663,6 +667,11 @@ $('#sImport').addEventListener('change',async ev=>{
 
 
 /* ---------- account & sync ---------- */
+// Lock screen: say which account this device's vault belongs to, so it's clear which master password opens it.
+function renderUnlockWho(){let a=null;try{a=JSON.parse(lsGet('vv.account.v1'))}catch{}
+  $('#uWho').textContent=a&&a.email?`This vault is linked to ${a.email}. Use that account’s master password.`:'Only your master password is needed here. This vault isn’t linked to an email.';
+  $('#uForgotTxt').textContent=a&&a.email?`Nobody can reset it, not even us, because it’s the only key to your encrypted passwords. You can remove this vault from this device and start over. The copy in ${a.email} stays in your account, but you’ll still need its master password to open it.`:'Nobody can reset it, not even us, because it’s the only key to your encrypted passwords. You can remove this vault from this device and start over. The passwords in it will be lost unless you have a backup file.';
+  $('#uForgot').open=false;$('#uWipeConfirm').value=''}
 const BACKUP_AT='vv.backup.at',NOTE_LATER='vv.localnote.later';
 // Vaults with no account live only in this browser: remind (at most weekly) to keep a backup or link an account.
 function renderLocalNote(){const n=$('#localNote');if(!n)return;const wk=7*864e5,now=Date.now();
@@ -883,6 +892,7 @@ $('#bImport').onclick=async()=>{
   }catch(err){$('#iErr').textContent=err.message==='password'?'Wrong password for that backup.':'That file isn\u2019t a valid Vocal Vault backup.'}
   finally{$('#bImport').disabled=false}
 };
+$('#uWipe').onclick=async()=>{if($('#uWipeConfirm').value.trim().toUpperCase()!=='ERASE'){toast('Type ERASE in the box, then tap Remove vault.');$('#uWipeConfirm').focus();return}$('#uWipe').disabled=true;await wipeDevice('The vault was removed from this device. You can create a new one or sign in.')};
 $('#bWipe').onclick=async()=>{if($('#wConfirm').value.trim().toUpperCase()!=='ERASE'){toast('Type ERASE in the box, then tap Erase.');$('#wConfirm').focus();return}$('#bWipe').disabled=true;await wipeDevice('Vault erased. Nothing is left on this device.')};
 
 /* ---------- install (PWA) ---------- */
