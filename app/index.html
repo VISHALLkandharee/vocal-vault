@@ -33,7 +33,7 @@ h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
 h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.02em}
 h2{font-size:20px}
 .mute{color:var(--mute)}.small{font-size:14px}
-.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .btn:hover{border-color:var(--mute)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 .btn.pri:hover{background:var(--acc2)}
@@ -154,7 +154,7 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
 <!-- setup -->
 <section id="scrSetup" class="gate hidden"><div class="card">
   <div class="brand"><div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h1>Vocal Vault</h1></div>
-  <p class="mute" id="setupIntro">Create a master password. It encrypts every password you save, on this device only. <strong>It cannot be recovered</strong> — if you forget it, the vault is gone.</p>
+  <p class="mute" id="setupIntro">There’s no vault in this browser yet. Create a master password. It encrypts every password you save, on this device only. <strong>It cannot be recovered</strong> — if you forget it, the vault is gone.</p>
   <form id="fSetup" autocomplete="off">
     <label for="sPw">Master password</label>
     <input id="sPw" type="password" autocomplete="new-password" required minlength="10">
@@ -165,8 +165,9 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
     <div class="err" id="sErr" role="alert"></div>
     <button class="btn pri" style="width:100%;margin-top:8px" id="sBtn">Create vault</button>
   </form>
-  <details class="sec" style="margin-top:14px;border:0;padding:0" id="setupSignIn"><summary class="small mute" id="siSummary">I already have an account — sign in</summary>
+  <details class="sec" style="margin-top:14px;border:0;padding:0" id="setupSignIn"><summary class="small mute" id="siSummary">I made an account with my email — sign in</summary>
     <form id="fSetupIn" autocomplete="off">
+      <p class="hint" style="margin:8px 0 0">Only for vaults you linked to an email in Settings → Account &amp; sync. If you never added an email, your vault is saved only in the browser where you made it: open it there, or restore a backup file below.</p>
       <label for="siEmail">Email</label><input id="siEmail" type="email" autocomplete="email" required>
       <label for="siPw">Master password</label><input id="siPw" type="password" autocomplete="current-password" required>
       <div class="err" id="siErr" role="alert"></div>
@@ -184,7 +185,8 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
   <div class="brand"><div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h1>Vault locked</h1></div>
   <form id="fUnlock" autocomplete="off">
     <label for="uPw">Master password</label>
-    <input id="uPw" type="password" autocomplete="current-password" required autofocus>
+    <input id="uPw" type="password" autocomplete="off" data-lpignore="true" data-1p-ignore required autofocus>
+    <div class="hint">Only your master password is needed here. Your email is only used for sync, in Settings.</div>
     <div class="err" id="uErr" role="alert"></div>
     <button class="btn pri" style="width:100%;margin-top:8px" id="uBtn">Unlock</button>
   </form>
@@ -211,6 +213,12 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
       <button class="btn">Go</button>
     </form>
   </section>
+
+  <div id="localNote" class="card hidden" role="note" style="padding:14px 16px;margin:12px 0">
+    <p class="small" style="margin:0 0 10px"><strong>Your passwords are saved only in this browser.</strong> If this browser’s data is cleared or you switch devices, they’re gone. Keep a copy:</p>
+    <div class="row2"><button class="btn" id="lnBackup">Download backup</button><button class="btn pri" id="lnAccount">Create free account</button></div>
+    <button class="btn ghost" id="lnLater" style="width:100%;margin-top:6px;min-height:36px">Remind me later</button>
+  </div>
 
   <section id="answer" class="card answer hidden" aria-live="polite"></section>
 
@@ -323,7 +331,7 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
   </ul>
   <button type="button" class="btn" id="bDelBackup" style="width:100%">Download encrypted backup</button>
   <label for="delConfirm">Type DELETE to confirm</label><input id="delConfirm" autocapitalize="characters" spellcheck="false" placeholder="DELETE">
-  <label for="delPw">Master password</label><input id="delPw" type="password" autocomplete="current-password">
+  <label for="delPw">Master password</label><input id="delPw" type="password" autocomplete="off" data-lpignore="true" data-1p-ignore>
   <div class="err" id="delErr" role="alert"></div>
   <div class="dfoot"><span class="sp"></span><button type="button" class="btn" id="bDelCancel">Keep my account</button><button class="btn danger" id="bDelGo">Delete account</button></div>
 </form></dialog>
@@ -451,7 +459,7 @@ function reuseCount(e){return vault.entries.filter(o=>o.id!==e.id&&o.password===
 /* ---------- rendering ---------- */
 let current=null,revealT=null;
 function avatar(e){return`<div class="av" style="background:${colorFor(e.service)}" aria-hidden="true">${esc((e.service||'?').trim().charAt(0).toUpperCase())}</div>`}
-function renderList(){
+function renderList(){if(typeof renderLocalNote==="function")try{renderLocalNote()}catch{}
   const q=norm($('#search').value);
   const items=vault.entries.filter(e=>!q||norm([e.service,e.keyName,...(e.aliases||[]),e.username].join(' ')).includes(q)).sort((a,b)=>a.service.localeCompare(b.service));
   $('#count').textContent=vault.entries.length?`· ${vault.entries.length}`:'';
@@ -617,7 +625,7 @@ function lock(auto){
   $('#uPw').value='';$('#uErr').textContent=auto?'Locked after inactivity.':'';
   show('#scrUnlock');setTimeout(()=>$('#uPw').focus(),50);
 }
-function enterApp(){show('#scrApp');saveSess();syncNow();setTimeout(checkScheduled,1500);renderList();renderAnswer(null);setStatus(SR?'Tap and say a key name':'Type a key name below','');lastAct=Date.now();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}}
+function enterApp(){show('#scrApp');saveSess();syncNow();setTimeout(renderLocalNote,0);setTimeout(checkScheduled,1500);renderList();renderAnswer(null);setStatus(SR?'Tap and say a key name':'Type a key name below','');lastAct=Date.now();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}}
 function failState(){try{return JSON.parse(lsGet(FAIL))||{n:0,until:0}}catch{return{n:0,until:0}}}
 function setFail(f){try{lsSet(FAIL,JSON.stringify(f))}catch{}}
 
@@ -655,6 +663,10 @@ $('#sImport').addEventListener('change',async ev=>{
 
 
 /* ---------- account & sync ---------- */
+const BACKUP_AT='vv.backup.at',NOTE_LATER='vv.localnote.later';
+// Vaults with no account live only in this browser: remind (at most weekly) to keep a backup or link an account.
+function renderLocalNote(){const n=$('#localNote');if(!n)return;const wk=7*864e5,now=Date.now();
+  const show=!!vault&&!getAccount()&&(vault.entries||[]).length>0&&now-(+lsGet(BACKUP_AT)||0)>wk&&now-(+lsGet(NOTE_LATER)||0)>wk;n.classList.toggle('hidden',!show)}
 const ACCOUNT='vv.account.v1',SYNCST='vv.syncstate.v1',NOTICE='vv.notice.v1',OWNER='vv.owner.v1',FLASH='vv.flash';
 let wipeGen=0; // bumped when this device is wiped, so a sync that was already running can't write old data back
 // Removes every trace of the vault and account from this device, then reloads into a clean start screen.
@@ -676,7 +688,7 @@ const getAccount=()=>{try{return JSON.parse(lsGet(ACCOUNT))}catch{return null}};
 const setAccount=a=>a?lsSet(ACCOUNT,JSON.stringify(a)):lsDel(ACCOUNT);
 const setOwner=s=>{const u=s&&VVSync.uidOf(s);if(u)lsSet(OWNER,u)};
 {const a=getAccount();if(a&&!lsGet(OWNER))setOwner(a)} // devices linked before this version
-const ERRS={bad_login:'Wrong email or master password.',offline:'No internet connection.',rate_limited:'Too many attempts. Wait a minute and try again.',password:'That master password doesn’t open this account’s vault.',exists:'An account with this email already exists — use Sign in.',account_gone:'That account no longer exists.',expired:'Your session ended. Sign out and sign in again.',subscription_active:'Cancel your subscription first (Manage subscription), then delete your account.',billing_permission:'Couldn’t end your subscription, so nothing was deleted. Try again later or email vk@vishallkumar.com.',paddle_error:'Couldn’t reach billing to end your subscription, so nothing was deleted. Try again in a minute.',billing_not_configured:'Billing isn’t available right now, so nothing was deleted. Try again later.',delete_failed:'Your subscription has ended, but the account couldn’t be deleted. Tap Delete again to finish.',other_account:'This device’s vault belongs to a different account. Sign in with that account, or erase this vault first (Settings → Erase vault).'};
+const ERRS={bad_login:'Wrong email or master password.',offline:'No internet connection.',rate_limited:'Too many attempts. Wait a minute and try again.',password:'That master password doesn’t open this account’s vault.',exists:'An account with this email already exists — use Sign in.',account_gone:'That account no longer exists.',expired:'Your session ended. Sign out and sign in again.',subscription_active:'Cancel your subscription first (Manage subscription), then delete your account.',billing_permission:'Couldn’t end your subscription, so nothing was deleted. Try again later or email vk@vishallkumar.com.',paddle_error:'Couldn’t reach billing to end your subscription, so nothing was deleted. Try again in a minute.',billing_not_configured:'Billing isn’t available right now, so nothing was deleted. Try again later.',delete_failed:'Your subscription has ended, but the account couldn’t be deleted. Tap Delete again to finish.',other_account:'This device’s vault belongs to a different account. Sign in with that account, or erase this vault first (Settings → Erase vault).',exists_other_pw:'This email already has an account with a different master password. Sign in with that account instead, or use another email.'};
 const errMsg=e=>ERRS[e&&(e.code||e.message)]||(e&&e.message)||'Something went wrong.';
 async function freshAccount(){const a=getAccount();if(!a)return null;const f=await VVSync.fresh(a);if(f!==a)setAccount(f);return f}
 let syncT=null,syncing=null;
@@ -710,7 +722,7 @@ setInterval(()=>{if(vault&&!document.hidden)syncNow()},300000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vault)syncNow()});
 const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString()};
 async function renderAccount(){
-  const acc=getAccount();$('#acctOut').classList.toggle('hidden',!!acc);$('#acctIn').classList.toggle('hidden',!acc);
+  const acc=getAccount();renderLocalNote();$('#acctOut').classList.toggle('hidden',!!acc);$('#acctIn').classList.toggle('hidden',!acc);
   if(!acc)return;
   $('#aWho').textContent=acc.email;
   let st={};try{st=JSON.parse(lsGet(SYNCST))||{}}catch{}
@@ -722,12 +734,16 @@ async function connectAccount(create){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Enter a valid email.';return}
   if(!pw){err.textContent='Enter your master password.';return}
   // No owner check for a brand-new account: the master-password check below already proves this vault is theirs.
-  if(create){try{await openBlob(JSON.parse(lsGet(STORE)),pw)}catch{err.textContent='That isn’t this vault’s master password. Your account must use the same one.';return}}
+  let samePw=true;try{await openBlob(JSON.parse(lsGet(STORE)),pw)}catch{samePw=false}
+  if(create&&!samePw){err.textContent='That isn’t this vault’s master password. Your account must use the same one.';return}
+  // Signing in on a device that already has its own passwords: only merge them if they're yours (same master password).
+  const hasLocal=!!(vault&&vault.entries&&vault.entries.length);
+  if(!create&&hasLocal&&!samePw){err.textContent=`This device already has ${vault.entries.length} saved password${vault.entries.length===1?'':'s'} under a different master password, so they can’t go into that account. Download a backup, then Erase vault, and sign in again.`;return}
   const btn=create?$('#bCreate'):$('#bSignIn'),label=btn.textContent;$('#bCreate').disabled=$('#bSignIn').disabled=true;btn.textContent='Working…';
   try{
     const r=await VVSync.connect({email,masterPw:pw,create,local:{key,salt,iter,data:vault},owner:lsGet(OWNER)});
     key=r.key;salt=r.salt;iter=r.iter;vault=r.data;lsSet(STORE,JSON.stringify(r.blob));setAccount(r.session);setOwner(r.session);lsDel(SYNCST);saveSess();
-    $('#acctPw').value='';renderList();toast(r.created?'Account created — your 14-day Pro trial has started':'Signed in — vault synced');
+    $('#acctPw').value='';renderList();toast(r.created?'Account created — your 14-day Pro trial has started':samePw?'Signed in — vault synced':'Signed in. This device now opens with that account’s master password.',6000);
     await syncNow();renderAccount();checkScheduled();
   }catch(e){err.textContent=errMsg(e)}
   finally{$('#bCreate').disabled=$('#bSignIn').disabled=false;btn.textContent=label}
@@ -746,9 +762,9 @@ $('#dSet').addEventListener('close',resetSignOut);
 $('#dSet').addEventListener('close',()=>{const b=$('#bDelAcct');if(!b.disabled){delete b.dataset.armed;b.textContent='Delete account and cloud copy'}});
 // Signing out removes this account's vault from the device (it stays in the cloud), so the next person or account starts clean.
 $('#bSignOut').onclick=async()=>{const b=$('#bSignOut');
-  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again: sign out and remove from this device';return}
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap to confirm';toast('Signing out removes your passwords from this device. They stay in your account, so signing in brings them back.',6000);return}
   if(b.dataset.armed==='1'){b.disabled=true;b.textContent='Saving to cloud…';const r=await syncNow();b.disabled=false;
-    if(!r||r.error||r.planRequired){b.dataset.armed='2';b.textContent='Not saved to cloud: tap again to remove anyway';
+    if(!r||r.error||r.planRequired){b.dataset.armed='2';b.textContent='Sign out anyway';
       toast(r&&r.planRequired?'Sync is paused, so recent changes aren’t in the cloud. Download a backup first if you need them.':'Couldn’t save to the cloud. Download a backup first if you need recent changes.',6000);return}}
   b.disabled=true;b.textContent='Signing out…';await wipeDevice('Signed out. The vault was removed from this device; sign in to get it back.')};
 const LIVE_SUB=['active','trialing','past_due','paused'];
@@ -767,6 +783,9 @@ $('#bDelAcct').onclick=async()=>{const b=$('#bDelAcct');b.disabled=true;
 const closeDel=()=>{$('#delPw').value='';$('#dDel').close()};
 $('#bDelX').onclick=closeDel;$('#bDelCancel').onclick=closeDel;
 $('#bDelBackup').onclick=()=>$('#bExport').click();
+$('#lnBackup').onclick=()=>$('#bExport').click();
+$('#lnAccount').onclick=()=>{$('#bSettings').click();setTimeout(()=>$('#aEmail').focus(),80)};
+$('#lnLater').onclick=()=>{lsSet(NOTE_LATER,String(Date.now()));renderLocalNote()};
 $('#fDel').addEventListener('submit',async ev=>{ev.preventDefault();const err=$('#delErr'),go=$('#bDelGo');err.textContent='';
   if($('#delConfirm').value.trim().toUpperCase()!=='DELETE'){err.textContent='Type DELETE in the first box.';$('#delConfirm').focus();return}
   const pw=$('#delPw').value;if(!pw){err.textContent='Enter your master password.';$('#delPw').focus();return}
@@ -801,7 +820,7 @@ $('#fSetupIn').addEventListener('submit',async ev=>{
 $('#setupSignIn').addEventListener('toggle',()=>{
   const on=$('#setupSignIn').open;
   for(const id of ['#fSetup','#setupIntro','#setupRestore'])$(id).classList.toggle('hidden',on);
-  $('#siSummary').textContent=on?'\u2190 Create a new vault instead':'I already have an account \u2014 sign in';
+  $('#siSummary').textContent=on?'\u2190 Create a new vault instead':'I made an account with my email \u2014 sign in';
   if(on)setTimeout(()=>$('#siEmail').focus(),50);
 });
 function micHelp(){
@@ -854,7 +873,7 @@ $('#fChange').addEventListener('submit',async ev=>{
   salt=nsalt;iter=ITER;key=nkey;await persist();
   for(const id of ['#cOld','#cNew','#cNew2'])$(id).value='';$('#cErr').textContent='';toast(acc?'Master password changed on all devices':'Master password changed. Download a fresh backup.');
 });
-$('#bExport').onclick=()=>{const data=lsGet(STORE);if(!data)return;const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`vocal-vault-backup-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup downloaded')};
+$('#bExport').onclick=()=>{const data=lsGet(STORE);if(!data)return;const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`vocal-vault-backup-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);lsSet(BACKUP_AT,String(Date.now()));renderLocalNote();toast('Backup downloaded')};
 $('#bImport').onclick=async()=>{
   const f=$('#iFile').files[0];if(!f){$('#iErr').textContent='Choose a backup file first.';return}
   $('#bImport').disabled=true;

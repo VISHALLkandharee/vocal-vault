@@ -125,7 +125,12 @@ const VVSync = (() => {
     let session, created = false;
     if (create) {
       try { session = await signUp(email, hash); created = true; }
-      catch (e) { if (e.code !== 'exists') throw e; session = await signIn(email, hash); }
+      catch (e) {
+        if (e.code !== 'exists') throw e;
+        // The email is taken. Signing in only works if this vault's master password is that account's password too.
+        try { session = await signIn(email, hash); }
+        catch (e2) { if (e2.code === 'bad_login') throw new SyncError('exists_other_pw', 'This email already has an account with a different master password.'); throw e2; }
+      }
     } else session = await signIn(email, hash);
     // never merge a vault that belongs to one account into another account
     if (local && owner && !created && uidOf(session) !== owner) { await signOut(session); throw new SyncError('other_account', 'This device’s vault belongs to a different account.'); }
