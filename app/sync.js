@@ -34,7 +34,7 @@ const VVSync = (() => {
     const text = await res.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch { }
     if (!res.ok) {
       const m = (data && (data.message || data.msg || data.error_description || data.error)) || ('HTTP ' + res.status);
-      const code = data && (data.error_code === 'user_not_found' ? 'account_gone' : data.message === 'conflict' ? 'conflict' : data.message === 'plan_required' ? 'plan_required' : data.message === 'subscription_active' ? 'subscription_active'
+      const code = data && (data.error_code === 'user_not_found' ? 'account_gone' : data.error === 'recovery_failed' ? 'recovery_failed' : data.message === 'conflict' ? 'conflict' : data.message === 'plan_required' ? 'plan_required' : data.message === 'subscription_active' ? 'subscription_active'
         : data.error_code === 'invalid_credentials' || data.error === 'invalid_grant' ? 'bad_login'
         : data.error_code === 'user_already_exists' ? 'exists'
         : data.error_code === 'email_not_confirmed' ? 'unconfirmed'
@@ -69,6 +69,11 @@ const VVSync = (() => {
   const scheduleDelete = sess => req('/functions/v1/delete-account', { method: 'POST', token: sess.access, body: { action: 'schedule' } });
   const cancelDelete = sess => req('/functions/v1/delete-account', { method: 'POST', token: sess.access, body: { action: 'cancel' } });
   const deleteAccount = scheduleDelete;
+  // Recovery code: the server keeps only wrapped keys and a verifier; it can't open the vault.
+  const setRecovery = (sess, r) => req('/rest/v1/rpc/set_recovery', { method: 'POST', token: sess.access, body: { p_salt: r.salt, p_wk: r.wk, p_wr: r.wr, p_verifier: r.ver } });
+  const getRecovery = sess => req('/rest/v1/rpc/get_recovery', { method: 'POST', token: sess.access, body: {} });
+  const recoverBegin = (email, proof) => req('/functions/v1/recover', { method: 'POST', body: { action: 'begin', email: normEmail(email), proof } });
+  const recoverFinish = p => req('/functions/v1/recover', { method: 'POST', body: { action: 'finish', ...p, email: normEmail(p.email) } });
 
   /* ---------- merge: newest edit wins per entry; deletions are remembered as tombstones ---------- */
   function merge(a, b) {
@@ -165,6 +170,6 @@ const VVSync = (() => {
     return { label: s.has_subscription ? 'Sync paused — subscription ended' : 'Sync paused — trial ended', active: false, ...extra };
   }
 
-  return { API, SITE, uidOf, upgradeUrl, portalUrl, SyncError, authHash, signOut, setPassword, status, deleteAccount, scheduleDelete, cancelDelete, getVault, saveVault, merge, same, syncOnce, connect, describePlan, fresh };
+  return { API, SITE, uidOf, upgradeUrl, portalUrl, SyncError, authHash, signOut, setPassword, status, deleteAccount, scheduleDelete, cancelDelete, setRecovery, getRecovery, recoverBegin, recoverFinish, getVault, saveVault, merge, same, syncOnce, connect, describePlan, fresh };
 })();
 if (typeof module !== 'undefined') module.exports = VVSync;
