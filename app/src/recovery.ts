@@ -294,8 +294,11 @@ onSubmit('fRecover', async () => {
   await busy($('rBtn'), 'Checking code…', async () => {
     try {
       const keys = await recoveryKeys(code);
-      if (email) sent = await startAccount(email, keys, pw);
-      else finished(await recoverLocal(keys, pw), false);
+      if (email) {
+        const emailed = await startAccount(email, keys, pw);
+        if (emailed === undefined) finished(await completeAccount(pending!, ''), true);
+        else sent = emailed;
+      } else finished(await recoverLocal(keys, pw), false);
     } catch (e) {
       showError(e);
     }
@@ -321,7 +324,7 @@ $('rResend').onclick = async () => {
   let sent = false;
   await busy($('rResend'), 'Sending…', async () => {
     try {
-      sent = await startAccount(p.email, p.keys, p.pw);
+      sent = !!(await startAccount(p.email, p.keys, p.pw));
     } catch (e) {
       showError(e);
     }
@@ -335,8 +338,11 @@ const unwrapKey = (k: CodeKeys, wk: LocalRecovery['wk']) =>
     throw new RecoveryError('recovery_failed');
   });
 
-/** Account vault, step 1: the server checks the recovery code and emails a one-time code to the account. */
-async function startAccount(email: string, keys: CodeKeys, pw: string): Promise<boolean> {
+/**
+ * Account vault, step 1: the server checks the recovery code and emails a one-time code to the account.
+ * Returns whether the email went out, or undefined when the server doesn't use email codes yet.
+ */
+async function startAccount(email: string, keys: CodeKeys, pw: string): Promise<boolean | undefined> {
   const remote = await cloud.recoverBegin(email, keys.proof);
   const oldKey = await unwrapKey(keys, remote.wk);
   let data: VaultData | null = remote.blob?.salt === remote.salt ? await openWithKey(remote.blob, oldKey) : null;
@@ -347,7 +353,7 @@ async function startAccount(email: string, keys: CodeKeys, pw: string): Promise<
   }
   if (!data) throw new RecoveryError('stale');
   pending = { email, keys, pw, data, expected: remote.blob ? remote.version : -1 };
-  return remote.email_sent !== false;
+  return remote.email_sent;
 }
 
 /** Step 2: with the emailed code, the server stores the re-encrypted vault, new sign-in and new code in one step. */

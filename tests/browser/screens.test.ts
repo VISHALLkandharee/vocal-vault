@@ -99,7 +99,7 @@ describe.each(SIZES)('%s', (_name, width, height) => {
     await page.click('#sBtn');
     await page.waitForFunction(() => document.querySelector('#kitCode')!.textContent!.length > 30);
     await look('recovery-code');
-    await me.saveCode();
+    const code = await me.saveCode();
     await look('empty');
     await me.add(LONG);
     await me.add('Gmail Work');
@@ -130,6 +130,12 @@ describe.each(SIZES)('%s', (_name, width, height) => {
     await look('lock');
     await page.click('#uRecover');
     await look('recover');
+    await page.fill('#rCode', code);
+    await page.fill('#rPw', 'another phrase 22');
+    await page.fill('#rPw2', 'another phrase 22');
+    await page.click('#rBtn');
+    await page.locator('#rEmailCode').waitFor();
+    await look('recover-email-code');
     await context.close();
     expect(problems).toEqual([]);
   });

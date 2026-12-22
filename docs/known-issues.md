@@ -12,6 +12,10 @@ A backup made in the extension opens with the master password only. Backups made
 
 Recovering an account emails a one-time code through Supabase Auth's **Magic link** template. That template must contain `{{ .Token }}`, or the person gets a link they can't use here. Set in Supabase → Authentication → Emails → Templates.
 
+Publish the website before deploying the `recover` function: the new app works with both versions of the function, the old app only with the old one. To go back to the older website, put the older function back first.
+
+Someone who can't read the email address on their account can't recover it, even with their recovery code.
+
 ## Not covered by the tests
 
 The tests use stand-ins for Chrome's extension API, speech recognition, Supabase's hosting and Paddle. Before a big release, try by hand: load the extension in Chrome, use the microphone, sign in, and open the checkout. Safari and Firefox are not tested.

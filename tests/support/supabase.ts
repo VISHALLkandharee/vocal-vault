@@ -16,7 +16,8 @@ const SECRETS: Record<string, string> = {
 const config = readFileSync(new URL('../../supabase/config.toml', import.meta.url), 'utf8');
 const needsJwt = (name: string) => config.split(`[functions.${name}]`)[1]!.match(/verify_jwt = (true|false)/)![1] === 'true';
 
-const FUNCTIONS = import.meta.glob('../../supabase/functions/*/index.ts');
+/** Plus "legacy": the recover function as it was before recovery asked for a code from the account's email. */
+const FUNCTIONS = import.meta.glob(['../../supabase/functions/*/index.ts', '../legacy/recover.ts']);
 
 const handlers = new Map<string, Handler>();
 async function loadFunctions() {
@@ -39,7 +40,7 @@ export async function createBackend() {
   useDatabase(db);
   await loadFunctions();
   /** Set to make requests fail or wait: called first for every request. */
-  const hooks: { before?: (path: string, body: any) => Promise<Response | void> | Response | void } = {};
+  const hooks: { before?: (path: string, body: any) => Promise<Response | void> | Response | void; oldRecover?: boolean } = {};
   /** The last one-time code emailed to each address, as Supabase Auth would send it. */
   const mail = new Map<string, string>();
   const paddle = { subscriptions: new Map<string, { status: string; scheduled_change: { action: string } | null }>(), calls: [] as string[] };
@@ -123,7 +124,7 @@ export async function createBackend() {
     if (path.startsWith('/functions/v1/')) {
       const name = path.split('/')[3]!;
       if (needsJwt(name) && !claims(req).sub) return json({ msg: 'Missing authorization header' }, 401);
-      return handlers.get(name)!(req);
+      return handlers.get(name === 'recover' && hooks.oldRecover ? 'legacy' : name)!(req);
     }
     try {
       if (path.startsWith('/rest/v1/vaults'))
