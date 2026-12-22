@@ -1,6 +1,6 @@
 // Account & sync: linking an account, syncing, plan, signing out and deleting.
 import { ago, b64, cloud, codeOf, connect, errMsg, isEmail, openWithPassword, syncOnce, type Connected, type SyncResult } from '@core';
-import { $, busy, hide, onSubmit, text, toast } from './dom';
+import { $, busy, hide, onSubmit, text, toast, focusSoon } from './dom';
 import { refreshAnswer, renderList, renderLocalNote } from './list';
 import { enterApp, lockForNewPassword } from './lock';
 import { ensureRecovery, uploadRecovery } from './recovery';
@@ -325,7 +325,7 @@ $('bDelAcct').onclick = async () => {
     $('delConfirm').value = $('delPw').value = '';
     text('delErr', '');
     $('dDel').showModal();
-    setTimeout(() => $('delConfirm').focus(), 50);
+    focusSoon($('delConfirm'));
   } catch (e) {
     if (!handledSignedOut(e)) toast(errMsg(e), 6000);
   } finally {

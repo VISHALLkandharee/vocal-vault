@@ -3,7 +3,7 @@ import {
   b64, changeAccountPassword, cloud, codeOf, deriveKey, errMsg, foldIn, ITER, masterTooWeak, newSalt, openWithPassword, today,
 } from '@core'; // prettier-ignore
 import { freshAccount, renderAccount, wipeDevice } from './account';
-import { $, busy, download, onSubmit, text, toast } from './dom';
+import { $, busy, download, onSubmit, text, toast, focusSoon } from './dom';
 import { entryDirty } from './entry';
 import { renderList, renderLocalNote } from './list';
 import { prefs, savePrefs } from './prefs';
@@ -110,7 +110,7 @@ function exportBackup() {
 $('bExport').onclick = $('bDelBackup').onclick = $('lnBackup').onclick = exportBackup;
 $('lnAccount').onclick = () => {
   $('bSettings').click();
-  setTimeout(() => $('aEmail').focus(), 80);
+  focusSoon($('aEmail'));
 };
 $('lnLater').onclick = () => {
   write(KEYS.noteLater, String(Date.now()));

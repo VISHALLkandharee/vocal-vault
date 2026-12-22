@@ -18,7 +18,7 @@ export function view(id: View) {
   for (const v of VIEWS) $(v).hidden = v !== id;
   if (id !== 'vMain' && id !== 'vEdit') {
     const first = document.querySelector<HTMLInputElement>(`#${id} input:not([type=checkbox]):not([type=file])`);
-    if (first) setTimeout(() => first.focus(), 40);
+    if (first) focusSoon(first);
   }
   scrollTo(0, 0);
 }
@@ -61,4 +61,12 @@ export async function busy(b: HTMLButtonElement, label: string, fn: () => Promis
     b.disabled = false;
     b.textContent = before;
   }
+}
+
+/** Focuses a field once it's on screen, unless the person has already moved to another one. */
+export function focusSoon(el: HTMLElement) {
+  const before = document.activeElement;
+  setTimeout(() => {
+    if (document.activeElement === before || document.activeElement === document.body) el.focus();
+  }, 50);
 }

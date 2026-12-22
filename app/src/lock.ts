@@ -1,7 +1,7 @@
 // Setup, unlock, auto-lock, and moving between the screens.
 import { deriveKey, ITER, b64, lockoutMs, masterTooWeak, MIN_MASTER, newSalt, openWithPassword, type VaultBlob } from '@core';
 import { checkScheduledDeletion, syncNow } from './account';
-import { $, busy, closeDialogs, onSubmit, text, toast } from './dom';
+import { $, busy, closeDialogs, onSubmit, text, toast, focusSoon } from './dom';
 import { paintMeter } from './entry';
 import { clearList, renderAnswer, renderList } from './list';
 import { prefs } from './prefs';
@@ -48,7 +48,7 @@ export function lock(message = '') {
   $('uPw').value = '';
   text('uErr', message);
   show('scrUnlock');
-  setTimeout(() => $('uPw').focus(), 50);
+  focusSoon($('uPw'));
 }
 /** The vault on this device now needs a different master password. */
 export function lockForNewPassword() {
@@ -184,5 +184,5 @@ $('setupSignIn').addEventListener('toggle', () => {
   const on = $('setupSignIn').open;
   for (const id of ['fSetup', 'setupIntro', 'setupRestore'] as const) $(id).classList.toggle('hidden', on);
   text('siSummary', on ? '← Create a new vault instead' : 'I made an account with my email — sign in');
-  if (on) setTimeout(() => $('siEmail').focus(), 50);
+  if (on) focusSoon($('siEmail'));
 });

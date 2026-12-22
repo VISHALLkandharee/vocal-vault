@@ -54,4 +54,12 @@ export const closeDialogs = (except?: string) => {
   for (const d of document.querySelectorAll('dialog')) if (d.open && d.id !== except) d.close();
 };
 
+/** Focuses a field once it's on screen, unless the person has already moved to another one. */
+export function focusSoon(el: HTMLElement) {
+  const before = document.activeElement;
+  setTimeout(() => {
+    if (document.activeElement === before || document.activeElement === document.body) el.focus();
+  }, 50);
+}
+
 export { esc };

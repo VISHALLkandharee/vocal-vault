@@ -1,7 +1,7 @@
 import './settings';
 import './install';
 import { scheduleSync } from './account';
-import { toast } from './dom';
+import { focusSoon, toast } from './dom';
 import { enterApp, lockForNewPassword, show, showUnlock } from './lock';
 import { clearOpen } from './state';
 import { storedVault, tab, TAB_KEYS } from './storage';
@@ -33,8 +33,7 @@ async function boot() {
     clearOpen();
     showUnlock();
   }
-  setTimeout(() => {
-    if (document.activeElement === document.body) document.querySelector<HTMLInputElement>('section:not(.hidden) input')?.focus();
-  }, 50);
+  const first = document.querySelector<HTMLInputElement>('section:not(.hidden) input');
+  if (first) focusSoon(first);
 }
 boot();

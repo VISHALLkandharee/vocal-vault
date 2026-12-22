@@ -4,7 +4,7 @@ import {
   openWithKey, parseRecoveryCode, recoveryKeys, rewrapRecovery, seal, connect, today, unwrapVaultKey, type VaultData,
 } from '@core'; // prettier-ignore
 import { freshAccount, rememberAccount } from './account';
-import { $, busy, closeDialogs, download, hide, onSubmit, text, toast } from './dom';
+import { $, busy, closeDialogs, download, hide, onSubmit, text, toast, focusSoon } from './dom';
 import { clearFailures, enterApp } from './lock';
 import { S, setOpen } from './state';
 import { getAccount, getRecoveryLocal, KEYS, remove, setAccount, setRecoveryLocal, storedVault, tab, TAB_KEYS, writeJson, type LocalRecovery } from './storage';
@@ -221,7 +221,7 @@ function openRecover(where: typeof from) {
   );
   for (const id of [...FIELDS, 'rBtn'] as const) $(id).disabled = blocked;
   $('dRecover').showModal();
-  setTimeout(() => (where === 'setup' && !$('rEmail').value ? $('rEmail') : $('rCode')).focus(), 50);
+  focusSoon(where === 'setup' && !$('rEmail').value ? $('rEmail') : $('rCode'));
 }
 $('uRecover').onclick = () => openRecover('lock');
 $('siForgot').onclick = () => openRecover('setup');
