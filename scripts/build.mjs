@@ -47,7 +47,7 @@ async function buildWeb() {
   });
   // The service worker's version is a hash of every file it caches, so a release never needs a manual version bump.
   const files = await listFiles(at('dist/app'));
-  const hash = createHash('sha256');
+  const hash = createHash('sha256').update(await readFile(at('app/src/sw.ts')));
   for (const f of files) hash.update(f).update(await readFile(at('dist/app', f)));
   const define = {
     __FILES__: JSON.stringify(['./', ...files.map((f) => './' + f)]),

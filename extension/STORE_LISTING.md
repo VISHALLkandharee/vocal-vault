@@ -34,8 +34,9 @@ Speaks English, Urdu, Hindi, Arabic, Spanish, French and German.
 - **activeTab:** Fills the login form on the current tab, only after the user presses the extension shortcut or clicks Fill.
 - **scripting:** Inserts the user's chosen username and password into the login form on the active tab, only when the user asks.
 - **alarms:** Auto-locks the vault after inactivity and clears copied passwords after 30 seconds.
-- **Optional host permission (https://_/_):** Off by default. Requested only if the user turns on "Offer to save new logins". It lets the extension notice when the user submits a login form, so it can offer to save that login into their encrypted vault. Captured details stay inside the extension and are discarded after 3 minutes if not saved.
+- **Optional host permission (`https://*/*`):** Off by default. Requested only if the user turns on "Offer to save new logins". It lets the extension notice when the user submits a login form, so it can offer to save that login into their encrypted vault. Captured details stay inside the extension and are discarded after 3 minutes if not saved.
 - **offscreen:** Clears the clipboard after 30 seconds. The background service worker has no page that can access the clipboard.
+- **tts:** Speaks short answers out loud, such as "Did you mean Gmail Work or Gmail Personal?". It never speaks a password.
 - **Remote code:** None. All code is in the package. The extension only connects to its own sync server (Supabase) to upload and download the user's already-encrypted vault.
 
 **Data usage disclosures:** Check "Personally identifiable information" (the email address, only if the user creates an account) and "Authentication information" (end-to-end encrypted before upload; the developer can't decrypt it). Certify that the data is not sold, not used for unrelated purposes, and not used for creditworthiness.

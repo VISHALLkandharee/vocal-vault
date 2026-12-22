@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { cloud, connect, newSalt, deriveKey, type Session } from '@core';
 import { createBackend, type Backend } from '../support/supabase';
 
+const webhook = Object.values(import.meta.glob('../../supabase/functions/paddle-webhook/index.ts'))[0]!;
 let be: Backend;
 let sess: Session;
 const uid = () => cloud.uidOf(sess)!;
@@ -126,7 +127,10 @@ describe('billing', () => {
     expect(await cloud.portalUrl(sess)).toBe('https://portal.example/session');
   });
   it('trusts a Paddle webhook only with a fresh, valid signature', async () => {
-    const { verifySignature, toUpdate } = await import('../../supabase/functions/paddle-webhook/index.ts');
+    const { verifySignature, toUpdate } = (await webhook()) as {
+      verifySignature(raw: string, header: string | null, secret: string, now: number): Promise<boolean>;
+      toUpdate(event: unknown): object | null;
+    };
     const raw = JSON.stringify({ event_type: 'subscription.activated', occurred_at: '2026-12-01T00:00:00Z', data: { id: 'sub_1', status: 'active', customer_id: 'ctm_1', custom_data: { user_id: uid() } } }); // prettier-ignore
     const now = 1_797_000_000_000;
     const ts = now / 1000;

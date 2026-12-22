@@ -1,0 +1,11 @@
+{
+  "20261127190650_vault_sync_core.sql": "75e9e20e28516fcddc9c6d452cc88902",
+  "20261202095933_billing_paddle.sql": "f9748ccf31cf54faf516c56db26411da",
+  "20261209165146_keepalive_ping.sql": "fbba108541a187a15fdc070c4f1adbd0",
+  "20261210204121_delete_account_requires_cancelled_subscription.sql": "abf1b41d9b59519276abf613a675c644",
+  "20261218205031_account_deletion_grace_period.sql": "5cb93e394885b0958c951a7b843687c7",
+  "20261218210122_deletion_hardening.sql": "4696daeb81508c352c834fde46afac4a",
+  "20261218210520_purge_via_edge_function.sql": "29ed7940b1c7597afd746bbcbf26fb8d",
+  "20261219210448_recovery_codes.sql": "f061ea030de65f939c01360e362654a6",
+  "20261219211442_pg_net_to_extensions_schema.sql": "b2fa92395fff400826e8acd913e3efe2"
+}

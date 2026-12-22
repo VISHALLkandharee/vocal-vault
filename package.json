@@ -18,5 +18,17 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "dev": "vite app --config app/vite.config.ts",
+    "build": "node scripts/build.mjs",
+    "build:web": "node scripts/build.mjs web",
+    "build:extension": "node scripts/build.mjs extension && node scripts/package-extension.mjs",
+    "format": "prettier --write .",
+    "types": "tsc -p . && tsc -p tsconfig.tests.json",
+    "test": "vitest run --project unit",
+    "test:browser": "npm run build && vitest run --project browser",
+    "check": "prettier --check . && npm run types && npm test",
+    "vercel-build": "npm run check && npm run build:web"
   }
 }

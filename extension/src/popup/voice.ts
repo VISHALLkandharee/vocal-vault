@@ -212,6 +212,8 @@ onSubmit('fCmd', () => {
 });
 
 /* ---------- microphone permission: Chrome only asks from a full tab ---------- */
+$('bLock').onclick = () => lock();
+
 $('bMicEnable').onclick = () => (isTab ? view('vMic') : openTab('mic'));
 $('bMicAllow').onclick = async () => {
   text('micErr', '');

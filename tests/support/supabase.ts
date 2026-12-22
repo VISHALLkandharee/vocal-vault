@@ -15,19 +15,17 @@ const SECRETS: Record<string, string> = {
 const config = readFileSync(new URL('../../supabase/config.toml', import.meta.url), 'utf8');
 const needsJwt = (name: string) => config.split(`[functions.${name}]`)[1]!.match(/verify_jwt = (true|false)/)![1] === 'true';
 
+const FUNCTIONS = import.meta.glob('../../supabase/functions/*/index.ts');
+
 const handlers = new Map<string, Handler>();
 async function loadFunctions() {
   if (handlers.size) return;
   let served: Handler | undefined;
   Object.assign(globalThis, { Deno: { env: { get: (k: string) => SECRETS[k] }, serve: (h: Handler) => void (served = h) } });
-  for (const [name, load] of [
-    ['recover', () => import('../../supabase/functions/recover/index.ts')],
-    ['delete-account', () => import('../../supabase/functions/delete-account/index.ts')],
-    ['purge-accounts', () => import('../../supabase/functions/purge-accounts/index.ts')],
-    ['billing-portal', () => import('../../supabase/functions/billing-portal/index.ts')],
-  ] as const) {
+  for (const [file, load] of Object.entries(FUNCTIONS)) {
+    served = undefined;
     await load();
-    handlers.set(name, served!);
+    if (served) handlers.set(file.split('/').at(-2)!, served); // paddle-webhook only serves when run by Deno
   }
 }
 
