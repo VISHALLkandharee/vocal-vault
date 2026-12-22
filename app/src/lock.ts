@@ -1,14 +1,14 @@
 // Setup, unlock, auto-lock, and moving between the screens.
 import { deriveKey, ITER, b64, lockoutMs, masterTooWeak, MIN_MASTER, newSalt, openWithPassword, type VaultBlob } from '@core';
 import { checkScheduledDeletion, syncNow } from './account';
-import { $, busy, closeDialogs, onSubmit, text, toast, focusSoon } from './dom';
+import { $, busy, closeDialogs, onSubmit, text, toast, focusSoon, hide } from './dom';
 import { paintMeter } from './entry';
 import { clearList, renderAnswer, renderList } from './list';
 import { prefs } from './prefs';
 import { askForRecoveryOnce, ensureRecovery, keyChanged } from './recovery';
-import { clearOpen, S, setOpen } from './state';
+import { clearOpen, getOpen, S, setOpen } from './state';
 import { getAccount, KEYS, read, readJson, remove, setRecoveryLocal, storedVault, write, writeJson } from './storage';
-import { dropUnlocked, persist, saveUnlocked, touchUnlocked } from './vault';
+import { addKept, dropKept, dropUnlocked, persist, saveUnlocked, touchUnlocked } from './vault';
 import { setStatus, stopListening, voiceSupported } from './voice';
 
 const SCREENS = ['scrUnsupported', 'scrSetup', 'scrUnlock', 'scrApp'] as const;
@@ -67,11 +67,40 @@ export function enterApp(checkRecovery = true) {
   if (checkRecovery) setTimeout(ensureRecovery, 600);
   setTimeout(checkScheduledDeletion, 1500);
   renderList();
+  settleKept();
   renderAnswer(null);
   setStatus(voiceSupported ? 'Tap and say a key name' : 'Type a key name below', '');
   lastActive = Date.now();
   navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear the vault when space is low
 }
+
+/* ---------- logins kept aside when the master password changed on another device ---------- */
+async function settleKept(password?: string) {
+  const { left, found, changed } = await addKept(password).catch(() => ({ left: 0, found: false, changed: false })); // locked meanwhile, or storage full: stays kept
+  if (!S.vault) return found;
+  hide('keptNote', !left);
+  if (!found) return false;
+  renderList();
+  if (changed) toast('Logins that hadn’t synced from this device were added.', 5000);
+  return true;
+}
+onSubmit('fKept', async () => {
+  text('keptErr', '');
+  await busy($('bKeptAdd'), 'Adding…', async () => {
+    if (!(await settleKept($('keptPw').value))) return text('keptErr', 'That isn’t the master password this device used before.');
+    $('keptPw').value = '';
+  });
+});
+$('bKeptDrop').onclick = () => {
+  const b = $('bKeptDrop');
+  if (!b.dataset.armed) {
+    b.dataset.armed = '1';
+    b.textContent = 'Tap again to delete them for good';
+    return;
+  }
+  dropKept();
+  hide('keptNote', true);
+};
 
 /* ---------- auto-lock ---------- */
 let lastActive = Date.now();
@@ -130,11 +159,11 @@ onSubmit('fUnlock', async () => {
  * a linked vault shares its key with the other devices, so it changes when the master password does.
  */
 async function strengthen(pw: string) {
-  const old = { key: S.key!, salt: b64(S.salt!) };
+  const before = getOpen()!;
   const salt = newSalt();
   setOpen({ key: await deriveKey(pw, salt, ITER), salt, iter: ITER, data: S.vault! });
-  await persist(true);
-  await keyChanged(old.key, old.salt);
+  await persist(true, before);
+  await keyChanged(before.key, b64(before.salt));
 }
 
 /* ---------- first use ---------- */
@@ -165,6 +194,7 @@ onSubmit('fSetup', async () => {
 $('sImport').addEventListener('change', async () => {
   const file = $('sImport').files?.[0];
   if (!file) return;
+  if (storedVault()) return location.reload(); // made in another tab meanwhile: never write over it
   try {
     const { recovery: rc, ...blob } = JSON.parse(await file.text()) as VaultBlob & { recovery?: { salt: string; wk: never; ver: string } };
     if (blob.app !== 'vocal-vault' || !blob.ct) throw new Error('format');

@@ -1,5 +1,5 @@
 // Saving, locking and syncing from the popup.
-import { b64, exportKey, foldIn, openWithKey, seal } from '@core';
+import { b64, exportKey, foldIn, importKey, keepAside, merge, openKept, openWithKey, same, seal, type OpenVault } from '@core';
 import { send } from '../messages';
 import { memory, store } from '../storage';
 import { renderAccount } from './account';
@@ -23,12 +23,46 @@ async function touch() {
 }
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, touch, { passive: true });
 
+/** The open vault, including what was saved from a web page or another window since. */
+export async function latest(): Promise<OpenVault | null> {
+  const open = getOpen();
+  const stored = await store.get('vault');
+  const theirs = open && (await openWithKey(stored, open.key).catch(() => null));
+  if (theirs && S.key === open.key) S.vault = foldIn(S.vault!, theirs);
+  return getOpen();
+}
+
+/** After unlocking: adds what was kept aside when the master password changed on another device. */
+export async function addKept(password?: string): Promise<{ left: number; found: boolean; changed: boolean }> {
+  const open = getOpen();
+  const list = (await store.get('kept')) ?? [];
+  if (!open || !list.length) return { left: list.length, found: false, changed: false };
+  const held = await memory.get('held');
+  const keys = [{ key: open.key, salt: b64(open.salt) }, ...(held ? [{ key: await importKey(held.k), salt: held.salt }] : [])];
+  const { data, opened } = await openKept(list, keys, password);
+  let changed = false;
+  if (data && S.key === open.key) {
+    changed = !same(merge(S.vault!, data), S.vault!);
+    S.vault = foldIn(S.vault!, data);
+    await persist();
+    const done = new Set(opened.map((b) => b.ct));
+    await store.set({ kept: ((await store.get('kept')) ?? []).filter((b) => !done.has(b.ct)) });
+    await memory.remove('held');
+  }
+  return { left: ((await store.get('kept')) ?? []).length, found: !!data, changed };
+}
+export async function dropKept() {
+  await store.remove('kept');
+  await memory.remove('held');
+}
+
 /**
  * Encrypts and saves the vault. Logins saved from a web page, and background sync, write it while this window may be
  * open, so the stored copy is folded in first.
  * rekeyed: the key was just created or changed, so the stored copy can't be opened with it and gets replaced.
+ * before: the vault as it was under the previous key, to include what was saved with that key meanwhile.
  */
-export async function persist(rekeyed = false) {
+export async function persist(rekeyed = false, before?: OpenVault) {
   const open = getOpen();
   if (!open) return;
   if (!rekeyed) {
@@ -38,12 +72,18 @@ export async function persist(rekeyed = false) {
       try {
         theirs = await openWithKey(stored, open.key);
       } catch {
+        await store.set({ kept: await keepAside((await store.get('kept')) ?? [], open) });
+        await memory.set({ held: { k: await exportKey(open.key), salt: b64(open.salt), last: Date.now() } });
         await lock();
         toast('Your master password was changed on another device. Unlock with the new one.', 5000);
         throw new Error('vault_changed');
       }
       S.vault = open.data = foldIn(open.data, theirs);
     }
+  }
+  if (rekeyed && before) {
+    const theirs = await openWithKey(await store.get('vault'), before.key).catch(() => null);
+    if (theirs) S.vault = open.data = foldIn(open.data, theirs);
   }
   open.data.updated = Date.now();
   await store.set({ vault: await seal(open.key, open.salt, open.iter, open.data) });

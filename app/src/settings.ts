@@ -1,6 +1,6 @@
 // The settings dialog: preferences, master password, backups, erasing.
 import {
-  b64, changeAccountPassword, cloud, codeOf, deriveKey, errMsg, foldIn, ITER, masterTooWeak, newSalt, openWithPassword, today,
+  addBackup, b64, changeAccountPassword, cloud, codeOf, deriveKey, errMsg, foldIn, ITER, masterTooWeak, newSalt, openWithPassword, today,
 } from '@core'; // prettier-ignore
 import { freshAccount, renderAccount, wipeDevice } from './account';
 import { $, busy, download, onSubmit, text, toast, focusSoon } from './dom';
@@ -89,7 +89,7 @@ onSubmit('fChange', async () => {
     }
   }
   setOpen({ ...next, data });
-  await persist(true);
+  await persist(true, old);
   await keyChanged(old.key, b64(old.salt));
   for (const id of ['cOld', 'cNew', 'cNew2'] as const) $(id).value = '';
   text('cErr', '');
@@ -123,18 +123,7 @@ $('bImport').onclick = async () => {
     try {
       const { data } = await openWithPassword(JSON.parse(await file.text()), $('iPw').value);
       if (!S.vault) return;
-      let added = 0;
-      let updated = 0;
-      for (const e of data.entries) {
-        const mine = S.vault.entries.find((x) => x.id === e.id);
-        if (!mine) {
-          S.vault.entries.push(e);
-          added++;
-        } else if ((e.updated || 0) > (mine.updated || 0)) {
-          Object.assign(mine, e);
-          updated++;
-        }
-      }
+      const { added, updated } = addBackup(S.vault, data);
       await persist();
       renderList();
       text('iErr', '');

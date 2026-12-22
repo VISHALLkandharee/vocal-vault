@@ -125,6 +125,8 @@ describe.each(SIZES)('%s', (_name, width, height) => {
     await look('delete-account');
     await page.click('#bDelCancel');
     await page.click('#bSetClose');
+    await page.locator('#keptNote').evaluate((e) => e.classList.remove('hidden'));
+    await look('kept-aside');
     await page.click('#bLock');
     await page.click('#uForgot summary');
     await look('lock');
@@ -166,6 +168,8 @@ it.concurrent('extension', async ({ expect }) => {
     await page.locator('#vMain').waitFor();
   }
   await look('list');
+  await page.locator('#fKept').evaluate((e) => ((e as HTMLElement).hidden = false));
+  await look('kept-aside');
   await page.click('#bSettings');
   await page.locator('details').evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
   await look('settings');

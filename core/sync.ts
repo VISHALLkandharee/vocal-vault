@@ -39,6 +39,25 @@ export function foldIn(mine: VaultData, other: VaultData): VaultData {
   return out;
 }
 
+/** Merges a backup into the open vault. Logins that were deleted since come back: that's what restoring is for. */
+export function addBackup(vault: VaultData, backup: VaultData): { added: number; updated: number } {
+  let added = 0;
+  let updated = 0;
+  for (const e of backup.entries) {
+    const mine = vault.entries.find((x) => x.id === e.id);
+    if (!mine) {
+      // Newer than any deletion of it, here or on another device. Otherwise the next save would delete it again.
+      const back = Math.max(Date.now(), (vault.deleted?.[e.id] ?? 0) + 1);
+      vault.entries.push({ ...e, updated: back });
+      added++;
+    } else if ((e.updated || 0) > (mine.updated || 0)) {
+      Object.assign(mine, e);
+      updated++;
+    }
+  }
+  return { added, updated };
+}
+
 export interface SyncContext {
   session: Session;
   key: CryptoKey;

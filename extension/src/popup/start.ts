@@ -1,12 +1,12 @@
 // First use, unlocking, and opening the main view.
 import { cloud, deriveKey, importKey, ITER, lockoutMs, masterTooWeak, MIN_MASTER, newSalt, openWithKey, openWithPassword, unb64 } from '@core';
 import { memory, store } from '../storage';
-import { $, busy, clearHash, isMini, isTab, onSubmit, setMini, setStatus, text, view } from './dom';
+import { $, busy, clearHash, isMini, isTab, onSubmit, setMini, setStatus, text, toast, view } from './dom';
 import { paintMeter } from './edit';
 import { renderAnswer, renderLists, renderSite, setCompact } from './list';
 import { openSettings } from './settings';
-import { S, setOpen } from './state';
-import { persist, requestSync, saveUnlocked, showUnlock } from './vault';
+import { getOpen, S, setOpen } from './state';
+import { addKept, dropKept, persist, requestSync, saveUnlocked, showUnlock } from './vault';
 import { listen, micState, voiceSupported } from './voice';
 
 $('sPw').addEventListener('input', () => paintMeter($('sMeter'), $('sHint'), $('sPw').value));
@@ -59,13 +59,43 @@ onSubmit('fUnlock', async () => {
  * a linked vault shares its key with the other devices, so it changes when the master password does.
  */
 async function strengthen(pw: string) {
+  const before = getOpen()!;
   const salt = newSalt();
   setOpen({ key: await deriveKey(pw, salt, ITER), salt, iter: ITER, data: S.vault! });
-  await persist(true);
+  await persist(true, before);
 }
 
+/** Logins kept aside when the master password changed on another device. Returns true if any were added. */
+async function settleKept(password?: string) {
+  const { left, found, changed } = await addKept(password).catch(() => ({ left: 0, found: false, changed: false })); // stays kept
+  $('fKept').hidden = !left;
+  if (!found || !S.vault) return false;
+  renderLists();
+  if (changed) toast('Logins that hadn’t synced from this browser were added.', 5000);
+  return true;
+}
+onSubmit('fKept', async () => {
+  text('keptErr', '');
+  await busy($('bKeptAdd'), 'Adding…', async () => {
+    if (!(await settleKept($('keptPw').value))) return text('keptErr', 'That isn’t the master password this browser used before.');
+    $('keptPw').value = '';
+  });
+});
+$('bKeptDrop').onclick = async () => {
+  const b = $('bKeptDrop');
+  if (!b.dataset.armed) {
+    b.dataset.armed = '1';
+    b.textContent = 'Tap again to delete';
+    return;
+  }
+  await dropKept();
+  $('fKept').hidden = true;
+};
+
 export async function enterMain() {
-  const hasEntries = S.vault!.entries.length > 0;
+  await settleKept();
+  if (!S.vault) return showUnlock();
+  const hasEntries = S.vault.entries.length > 0 && $('fKept').hidden; // a question is waiting: show the full popup
   setMini(!isTab && S.prefs.listen && voiceSupported && hasEntries && !location.hash); // straight into the pill, no flash
   renderSite();
   renderLists();

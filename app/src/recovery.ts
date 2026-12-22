@@ -370,7 +370,7 @@ async function completeAccount({ email, keys, pw, data, expected }: Pending, ema
   setOpen({ key, salt, iter: ITER, data });
   remove(KEYS.notice);
   try {
-    rememberAccount(await connect({ email, masterPw: pw, create: false, local: { key, salt, iter: ITER, data } }));
+    await rememberAccount(await connect({ email, masterPw: pw, create: false, local: { key, salt, iter: ITER, data } }));
   } catch {
     setAccount(null); // recovered, but not signed in: Settings offers to sign in again
   }

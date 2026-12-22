@@ -45,6 +45,12 @@ export interface ElementIds {
   lnBackup: HTMLButtonElement;
   lnAccount: HTMLButtonElement;
   lnLater: HTMLButtonElement;
+  fKept: HTMLFormElement;
+  keptNote: HTMLElement;
+  keptPw: HTMLInputElement;
+  keptErr: HTMLElement;
+  bKeptDrop: HTMLButtonElement;
+  bKeptAdd: HTMLButtonElement;
   answer: HTMLElement;
   count: HTMLElement;
   bAdd: HTMLButtonElement;

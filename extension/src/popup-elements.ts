@@ -44,6 +44,11 @@ export interface ElementIds {
   bMicEnable: HTMLButtonElement;
   fCmd: HTMLFormElement;
   cmd: HTMLInputElement;
+  fKept: HTMLFormElement;
+  keptPw: HTMLInputElement;
+  keptErr: HTMLElement;
+  bKeptDrop: HTMLButtonElement;
+  bKeptAdd: HTMLButtonElement;
   answer: HTMLElement;
   siteBox: HTMLElement;
   siteList: HTMLElement;

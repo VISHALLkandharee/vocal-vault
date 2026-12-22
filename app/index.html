@@ -99,6 +99,13 @@
     <button class="btn ghost" id="lnLater" style="width:100%;margin-top:6px;min-height:36px">Remind me later</button>
   </div>
 
+  <form id="fKept" autocomplete="off"><div id="keptNote" class="card hidden" role="note" style="padding:14px 16px;margin:12px 0">
+    <p class="small" style="margin:0 0 6px"><strong>Some logins on this device may not have synced</strong> before your master password was changed. To add them, enter the master password you used here before.</p>
+    <label for="keptPw">Previous master password</label><input id="keptPw" type="password" autocomplete="off" data-lpignore="true" data-1p-ignore required>
+    <div class="err" id="keptErr" role="alert"></div>
+    <div class="row2"><button type="button" class="btn ghost" id="bKeptDrop">Delete them</button><button class="btn pri" id="bKeptAdd">Add them</button></div>
+  </div></form>
+
   <section id="answer" class="card answer hidden" aria-live="polite"></section>
 
   <div class="listhead">

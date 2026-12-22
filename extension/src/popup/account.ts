@@ -1,11 +1,11 @@
 // Settings → Account & sync.
-import { ago, cloud, codeOf, connect, errMsg, isEmail, openWithPassword, SITE, type Connected } from '@core';
+import { ago, cloud, codeOf, connect, errMsg, isEmail, merge, openWithKey, openWithPassword, same, seal, SITE, type Connected, type OpenVault } from '@core';
 import { memory, store } from '../storage';
 import { $, busy, isTab, onSubmit, text, toast, view } from './dom';
 import { renderLists } from './list';
 import { enterMain } from './start';
-import { clearOpen, getOpen, S, setOpen } from './state';
-import { requestSync, saveUnlocked } from './vault';
+import { clearOpen, S, setOpen } from './state';
+import { dropKept, latest, requestSync, saveUnlocked } from './vault';
 
 const openSite = () => chrome.tabs.create({ url: SITE + '/app/' });
 $('bDelAcct').onclick = $('uOpenSite').onclick = openSite;
@@ -17,15 +17,24 @@ export async function freshAccount() {
   if (f !== a) await store.set({ account: f });
   return f;
 }
-async function remember(r: Connected) {
-  setOpen(r);
-  await store.set({ vault: r.blob, account: r.session, owner: cloud.uidOf(r.session) ?? '' });
+/** `before`: what was open until now. Anything saved from a web page while signing in is included. */
+async function remember(r: Connected, before: OpenVault | null = null) {
+  let { data, blob } = r;
+  const theirs = before && (await openWithKey(await store.get('vault'), before.key).catch(() => null));
+  const all = theirs ? merge(data, theirs) : data;
+  if (!same(all, data)) {
+    data = all;
+    blob = await seal(r.key, r.salt, r.iter, data);
+  }
+  setOpen({ ...r, data });
+  await store.set({ vault: blob, account: r.session, owner: cloud.uidOf(r.session) ?? '' });
   await store.remove('syncState');
   await saveUnlocked();
 }
 /** Signing out or erasing removes everything from this browser. */
 export async function wipe() {
   await store.remove('vault', 'fail', 'account', 'syncState', 'owner', 'notice');
+  await dropKept();
   await memory.remove('sess');
   clearOpen();
   view('vSetup');
@@ -81,7 +90,7 @@ async function linkAccount(create: boolean) {
     () => true,
     () => false,
   );
-  const local = getOpen();
+  const local = await latest();
   if (!local) return;
   if (create && !samePw) return text('aErr', 'That isn’t this vault’s master password. Your account must use the same one.');
   // only merge this browser's passwords into an account if they're this person's (same master password, or linked before)
@@ -96,7 +105,7 @@ async function linkAccount(create: boolean) {
   await busy($(create ? 'bCreate' : 'bSignIn'), 'Working…', async () => {
     try {
       const r = await connect({ email, masterPw: pw, create, local, owner });
-      await remember(r);
+      await remember(r, local);
       $('acctPw').value = '';
       renderLists();
       toast(
@@ -157,7 +166,7 @@ $('bSignOut').onclick = async () => {
   if (b.dataset.armed === 'ask') {
     b.textContent = 'Saving…';
     const r = await requestSync();
-    if (!r || r.error || r.planRequired) {
+    if (!r || r.error || r.planRequired || (await store.get('kept'))?.length) {
       b.disabled = false;
       b.dataset.armed = 'force';
       b.textContent = 'Sign out anyway';

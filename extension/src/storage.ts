@@ -15,6 +15,8 @@ export interface SyncState {
   planRequired?: boolean;
   error?: string;
   msg?: string;
+  /** The stored vault (its `ct`) that is known to be in the cloud. */
+  ct?: string;
 }
 /** On disk (the vault is encrypted). */
 interface Local {
@@ -26,6 +28,8 @@ interface Local {
   fail: { n: number; until: number };
   syncState: SyncState;
   notice: string;
+  /** Vaults kept aside when the master password changed on another device (core/pending.ts). */
+  kept: VaultBlob[];
 }
 /** In memory only: gone when Chrome closes. */
 export interface Unlocked {
@@ -43,6 +47,8 @@ export interface Captured {
 }
 interface InMemory {
   sess: Unlocked;
+  /** The old key after such a change: kept no longer than auto-lock allows, so unlocking right away needs no extra question. */
+  held: { k: string; salt: string; last: number };
   caps: Record<number, Captured>;
 }
 

@@ -1,12 +1,12 @@
 // Account & sync: linking an account, syncing, plan, signing out and deleting.
-import { ago, b64, cloud, codeOf, connect, errMsg, isEmail, openWithPassword, syncOnce, type Connected, type SyncResult } from '@core';
+import { ago, b64, cloud, codeOf, connect, errMsg, isEmail, openWithPassword, syncOnce, type Connected, type OpenVault, type SyncResult } from '@core';
 import { $, busy, hide, onSubmit, text, toast, focusSoon } from './dom';
 import { refreshAnswer, renderList, renderLocalNote } from './list';
 import { enterApp, lockForNewPassword } from './lock';
 import { ensureRecovery, uploadRecovery } from './recovery';
-import { clearOpen, getOpen, S, setOpen } from './state';
-import { getAccount, getRecoveryLocal, KEYS, read, readJson, remove, setAccount, storedVault, tab, TAB_KEYS, write, writeJson } from './storage';
-import { dropUnlocked, markWiped, saveSynced, saveUnlocked, syncStart, wipeCount } from './vault';
+import { clearOpen, getOpen, S } from './state';
+import { getAccount, getKept, getRecoveryLocal, KEYS, read, readJson, remove, setAccount, storedVault, tab, TAB_KEYS, write, writeJson } from './storage';
+import { adopt, dropKept, dropUnlocked, latest, markWiped, replaceWithRemote, saveSynced, saveUnlocked, syncStart, wipeCount } from './vault';
 
 const DAY = 864e5;
 const formatDay = (d: Date) => d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -24,9 +24,8 @@ function setOwner(s: Parameters<typeof cloud.uidOf>[0]) {
   if (id) write(KEYS.owner, id);
 }
 /** Adopts the result of signing in: vault, key and account. */
-export function rememberAccount(r: Connected) {
-  setOpen(r);
-  writeJson(KEYS.vault, r.blob);
+export async function rememberAccount(r: Connected, before: OpenVault | null = null) {
+  await adopt(r, before);
   setAccount(r.session);
   setOwner(r.session);
   remove(KEYS.syncState);
@@ -42,6 +41,7 @@ export async function wipeDevice(message: string, { signOut = true } = {}) {
   markWiped();
   const a = getAccount();
   remove(KEYS.vault, KEYS.fail, KEYS.account, KEYS.syncState, KEYS.notice, KEYS.owner, KEYS.recovery);
+  dropKept();
   dropUnlocked();
   clearOpen();
   tab.set(TAB_KEYS.flash, message);
@@ -85,8 +85,10 @@ interface SyncState {
   planRequired?: boolean;
   error?: string;
   msg?: string;
+  /** The stored vault (its `ct`) that is known to be in the cloud. */
+  ct?: string;
 }
-const setSyncState = (s: Omit<SyncState, 'at'>) => writeJson(KEYS.syncState, { at: Date.now(), ...s });
+const setSyncState = (s: Omit<SyncState, 'at'>) => writeJson(KEYS.syncState, { at: Date.now(), ct: readJson<SyncState>(KEYS.syncState)?.ct, ...s });
 type Outcome = SyncResult & { error?: string; msg?: string };
 
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -108,12 +110,14 @@ async function syncRound(): Promise<Outcome> {
   const start = syncStart();
   const wiped = () => start.wipe !== wipeCount();
   let again = false;
+  let ct = start.ct;
   try {
     const r: Outcome = await syncOnce({
       ...open,
       session: getAccount()!,
       saveLocal: async (blob, data) => {
         again = await saveSynced(start, open.key, blob, data);
+        ct = blob.ct;
       },
       saveSession: (s) => {
         if (!wiped() && getAccount()) setAccount(s);
@@ -121,9 +125,7 @@ async function syncRound(): Promise<Outcome> {
     });
     if (wiped()) return { error: 'wiped' };
     if (r.pwChanged) {
-      if (storedVault()?.salt !== b64(open.salt)) return r; // this device already moved on to another key
-      writeJson(KEYS.vault, r.remoteBlob);
-      lockForNewPassword();
+      if (await replaceWithRemote(open, r.remoteBlob!, readJson<SyncState>(KEYS.syncState)?.ct)) lockForNewPassword();
       return r;
     }
     if (r.changed && S.vault) {
@@ -131,7 +133,7 @@ async function syncRound(): Promise<Outcome> {
       refreshAnswer();
     }
     if (again) scheduleSync();
-    setSyncState({ ok: !r.planRequired, planRequired: !!r.planRequired });
+    setSyncState({ ok: !r.planRequired, planRequired: !!r.planRequired, ...(r.planRequired ? {} : { ct }) });
     const rec = getRecoveryLocal();
     if (rec?.pending && rec.salt === b64(open.salt)) uploadRecovery(rec);
     return r;
@@ -194,7 +196,7 @@ async function linkAccount(create: boolean) {
     () => true,
     () => false,
   );
-  const local = getOpen();
+  const local = await latest();
   if (!local) return;
   if (create && !samePw) return text('aErr', 'That isn’t this vault’s master password. Your account must use the same one.');
   // Passwords already on this device only go into an account if they're this person's: same master password, or linked before.
@@ -209,7 +211,7 @@ async function linkAccount(create: boolean) {
   await busy($(create ? 'bCreate' : 'bSignIn'), 'Working…', async () => {
     try {
       const r = await connect({ email, masterPw: pw, create, local, owner: read(KEYS.owner) });
-      rememberAccount(r);
+      await rememberAccount(r, local);
       saveUnlocked();
       $('acctPw').value = '';
       renderList();
@@ -243,9 +245,10 @@ $('bSyncNow').onclick = async () => {
 // a new device: sign in and pull the vault down
 onSubmit('fSetupIn', async () => {
   text('siErr', '');
+  if (storedVault()) return location.reload(); // made in another tab meanwhile: never write over it
   await busy($('siBtn'), 'Signing in…', async () => {
     try {
-      rememberAccount(await connect({ email: $('siEmail').value.trim(), masterPw: $('siPw').value, create: false, local: null }));
+      await rememberAccount(await connect({ email: $('siEmail').value.trim(), masterPw: $('siPw').value, create: false, local: null }));
       $('siPw').value = '';
       const n = S.vault!.entries.length;
       enterApp();
@@ -294,7 +297,7 @@ $('bSignOut').onclick = async () => {
     b.textContent = 'Saving to cloud…';
     if (running) await running; // that round may have started before the latest edit
     const r = await syncNow();
-    if (!r || r.error || r.planRequired) {
+    if (!r || r.error || r.planRequired || getKept().length) {
       b.disabled = false;
       b.dataset.armed = 'force';
       b.textContent = 'Sign out anyway';

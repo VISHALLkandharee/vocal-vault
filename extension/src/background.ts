@@ -1,6 +1,6 @@
 // Service worker: auto-lock, background sync, clipboard clearing, onboarding, and "Save this login?".
 import {
-  b64, baseDomain, codeOf, core, importKey, matchesSite, merge, norm, openWithKey, seal, syncOnce, uid, unb64, voiceKeyClash,
+  b64, baseDomain, codeOf, core, exportKey, importKey, keepAside, matchesSite, merge, norm, openWithKey, seal, syncOnce, uid, unb64, voiceKeyClash,
   type OpenVault, type VaultData,
 } from '@core'; // prettier-ignore
 import type { CaptureInfo, CaptureSaved, Message, SyncReply } from './messages';
@@ -22,6 +22,8 @@ chrome.alarms.onAlarm.addListener(async ({ name }) => {
     const sess = await memory.get('sess');
     const minutes = (await store.get('prefs'))?.lock || 15;
     if (sess && Date.now() - sess.last > minutes * 60_000) await memory.remove('sess');
+    const held = await memory.get('held');
+    if (held && Date.now() - held.last > minutes * 60_000) await memory.remove('held');
   }
   if (name === 'vv-sync') runSync();
   if (name === 'vv-clip') await clearClipboard();
@@ -114,6 +116,8 @@ async function syncRound(): Promise<SyncReply> {
   if (!account || !(await store.get('vault'))) return { off: true };
   const open = await openVault();
   if (!open) return { locked: true };
+  const synced = (await store.get('syncState'))?.ct;
+  let ct = open.ct;
   try {
     const { remoteBlob, ...r } = await syncOnce({
       ...open,
@@ -131,26 +135,35 @@ async function syncRound(): Promise<SyncReply> {
           }
           blob = await seal(open.key, open.salt, open.iter, merge(theirs, merged));
           again = true;
-        }
+        } else ct = blob.ct;
         await store.set({ vault: blob });
       },
       saveSession: async (s) => {
         if (await store.get('account')) await store.set({ account: s });
       },
     });
-    if (r.pwChanged && remoteBlob && (await store.get('vault'))?.salt === b64(open.salt)) {
+    const cur = await store.get('vault');
+    if (r.pwChanged && remoteBlob && cur?.salt === b64(open.salt)) {
+      if (cur.ct !== synced) {
+        // not all of it had synced: keep it aside until the new password is entered
+        const data = await openWithKey(cur, open.key);
+        await store.set({ kept: await keepAside((await store.get('kept')) ?? [], { ...open, data }) });
+        await memory.set({ held: { k: await exportKey(open.key), salt: cur.salt, last: Date.now() } });
+      }
       // master password was changed on another device: take the new vault and ask for the new password
       await store.set({ vault: remoteBlob, notice: 'pwchanged' });
       await memory.remove('sess');
     }
-    await store.set({ syncState: { at: Date.now(), ok: !r.planRequired && !r.pwChanged, planRequired: !!r.planRequired } });
+    await store.set({
+      syncState: { at: Date.now(), ok: !r.planRequired && !r.pwChanged, planRequired: !!r.planRequired, ct: r.planRequired || r.pwChanged ? synced : ct },
+    });
     return r;
   } catch (e) {
     const code = codeOf(e) || 'error';
     const msg = (e as Error).message;
     if (code === 'signed_out') await store.remove('account');
     if (code === 'account_gone') await store.remove('account', 'owner');
-    await store.set({ syncState: { at: Date.now(), ok: false, error: code, msg } });
+    await store.set({ syncState: { at: Date.now(), ok: false, error: code, msg, ct: synced } });
     return { error: code, msg };
   }
 }

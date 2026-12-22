@@ -13,6 +13,8 @@ export const KEYS = {
   recovery: 'vv.recovery.v1',
   backupAt: 'vv.backup.at',
   noteLater: 'vv.localnote.later',
+  /** Vaults kept aside when the master password changed on another device (core/pending.ts). */
+  kept: 'vv.kept.v1',
 } as const;
 /** Kept only until this tab closes. */
 export const TAB_KEYS = { unlocked: 'vv.sess.v1', flash: 'vv.flash', recoveryLater: 'vv.reclater', deletionNote: 'vv.delnote' } as const;
@@ -83,6 +85,8 @@ export interface LocalRecovery extends Omit<ServerRecovery, 'wr'> {
 }
 
 export const storedVault = () => readJson<VaultBlob>(KEYS.vault);
+export const getKept = () => readJson<VaultBlob[]>(KEYS.kept) ?? [];
+export const setKept = (list: VaultBlob[]) => (list.length ? writeJson(KEYS.kept, list) : remove(KEYS.kept));
 export const getAccount = () => readJson<Session>(KEYS.account);
 export const setAccount = (a: Session | null) => (a ? writeJson(KEYS.account, a) : remove(KEYS.account));
 export const getRecoveryLocal = () => readJson<LocalRecovery>(KEYS.recovery);

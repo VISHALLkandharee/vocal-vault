@@ -7,7 +7,7 @@ export const hide = (id: keyof ElementIds, hidden: boolean) => $(id).classList.t
 export const text = (id: keyof ElementIds, value: string) => ($(id).textContent = value);
 
 /** Runs a submit handler without the browser's own form submit. */
-export function onSubmit(id: 'fUnlock' | 'fSetup' | 'fSetupIn' | 'fEntry' | 'fCmd' | 'fChange' | 'fDel' | 'fRecover', fn: () => unknown) {
+export function onSubmit(id: 'fKept' | 'fUnlock' | 'fSetup' | 'fSetupIn' | 'fEntry' | 'fCmd' | 'fChange' | 'fDel' | 'fRecover', fn: () => unknown) {
   $(id).addEventListener('submit', (ev) => {
     ev.preventDefault();
     fn();

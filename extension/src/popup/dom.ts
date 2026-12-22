@@ -45,7 +45,7 @@ export function toast(message: string, ms = 2400) {
   toastTimer = setTimeout(() => ($('toast').hidden = true), ms);
 }
 
-export function onSubmit(id: 'fSetup' | 'fSetupIn' | 'fUnlock' | 'fCmd' | 'fEntry' | 'fChange', fn: () => unknown) {
+export function onSubmit(id: 'fKept' | 'fSetup' | 'fSetupIn' | 'fUnlock' | 'fCmd' | 'fEntry' | 'fChange', fn: () => unknown) {
   $(id).addEventListener('submit', (ev) => {
     ev.preventDefault();
     fn();

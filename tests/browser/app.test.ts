@@ -1,6 +1,8 @@
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { changeAccountPassword, cloud, deriveKey, ITER, newSalt, openWithPassword, seal } from '@core';
 import { connectBackend, launch, serve, steps, watch } from '../support/browser';
+import { entry } from '../support/data';
 import { createBackend, type Backend } from '../support/supabase';
 
 const PW = 'my long phrase 1';
@@ -90,6 +92,146 @@ describe('nothing you save gets lost', () => {
     await page.click('#bSettings');
     await page.click('#bSyncNow');
     await page.waitForFunction(() => document.querySelector('#aSync')!.textContent!.startsWith('Synced just now'));
+  });
+});
+
+describe('nothing you save gets lost, part 2: backups, password changes and linking', () => {
+  const lockAndUnlock = async (pw = PW) => {
+    await page.click('#bLock');
+    await steps(page).unlock(pw);
+  };
+  /** What is in the account, read the way a new device would. */
+  const cloudNames = async (pw = PW) => {
+    const session = await cloud.signIn('me@example.com', await cloud.authHash(pw, 'me@example.com'));
+    return (await openWithPassword((await cloud.getVault(session))!.blob, pw)).data.entries.map((e) => e.service).sort();
+  };
+  const syncNow = async () => {
+    await page.click('#bSettings');
+    await page.click('#bSyncNow');
+    await page.waitForFunction(() => document.querySelector('#aSync')!.textContent!.startsWith('Synced just now'));
+    await page.click('#bSetClose');
+  };
+
+  it.each([false, true])('a deleted login comes back from a backup (with an account: %s)', async (account) => {
+    const me = steps(page);
+    await me.createVault(PW);
+    await me.add('Bank');
+    await me.add('Mail');
+    if (account) await me.createAccount('me@example.com', PW);
+    await page.click('#bSettings');
+    await page.click('text=Backup & restore');
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('#bExport')]);
+    const backup = await file.path();
+    await page.click('#bSetClose');
+    await page.click('#list .item:has-text("Bank") [data-act=edit]');
+    await page.click('#eDel');
+    await page.click('#eDel');
+    await page.locator('#dEntry').waitFor({ state: 'hidden' });
+    expect(await me.names()).toEqual(['Mail']);
+    if (account) await syncNow();
+    await page.click('#bSettings');
+    await page.setInputFiles('#iFile', backup);
+    await page.fill('#iPw', PW);
+    await page.click('#bImport');
+    await page.waitForFunction(() => /Merged: 1 added/.test(document.querySelector('#toast')!.textContent!), null, { timeout: 20_000 });
+    await page.click('#bSetClose');
+    if (account) await syncNow();
+    await lockAndUnlock();
+    expect(await me.names()).toEqual(['Bank', 'Mail']);
+    if (account) expect(await cloudNames()).toEqual(['Bank', 'Mail']);
+  });
+
+  /** This device adds a login offline; meanwhile the master password is changed on another device. */
+  async function passwordChangedElsewhere() {
+    const me = steps(page);
+    await me.createVault(PW);
+    await me.add('Old');
+    await me.createAccount('me@example.com', PW);
+    be.hooks.before = (path) => (path.includes('vault') ? new Response('{}', { status: 503, headers: { 'Access-Control-Allow-Origin': '*' } }) : undefined);
+    await me.add('Not synced yet');
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('vv.syncstate.v1') ?? '{}').ok === false);
+    be.hooks.before = undefined;
+    problems.length = 0; // Chrome logs the 503s
+    const session = await cloud.signIn('me@example.com', await cloud.authHash(PW, 'me@example.com'));
+    const salt = newSalt();
+    const current = await openWithPassword((await cloud.getVault(session))!.blob, PW);
+    await changeAccountPassword(session, current, { key: await deriveKey(NEW, salt, ITER), salt, iter: ITER, password: NEW }, cloud.setPassword);
+    await page.click('#bSettings');
+    await page.click('#bSyncNow');
+    await page.waitForFunction(() => /changed on another device/.test(document.querySelector('#uErr')!.textContent!), null, { timeout: 20_000 });
+    return me;
+  }
+  const NEW = 'another phrase 22';
+
+  it('a login that hadn’t synced when the master password changed on another device', async () => {
+    const me = await passwordChangedElsewhere();
+    await me.unlock(NEW);
+    await expect.poll(() => me.names()).toEqual(['Not synced yet', 'Old']);
+    await expect.poll(() => cloudNames(NEW), { timeout: 15_000 }).toEqual(['Not synced yet', 'Old']);
+  });
+
+  it('the same, when the tab was closed in between: it asks for the previous password', async () => {
+    const me = await passwordChangedElsewhere();
+    await page.reload();
+    await me.unlock(NEW);
+    expect(await me.names()).toEqual(['Old']);
+    await page.locator('#keptNote').waitFor();
+    await page.fill('#keptPw', 'not that one 1');
+    await page.click('#bKeptAdd');
+    await expect.poll(() => page.textContent('#keptErr')).toMatch(/isn’t the master password/);
+    await page.fill('#keptPw', PW);
+    await page.click('#bKeptAdd');
+    await expect.poll(() => me.names()).toEqual(['Not synced yet', 'Old']);
+    await page.locator('#keptNote').waitFor({ state: 'hidden' });
+    await expect.poll(() => cloudNames(NEW), { timeout: 15_000 }).toEqual(['Not synced yet', 'Old']);
+    expect(await page.evaluate(() => localStorage.getItem('vv.kept.v1'))).toBeNull();
+  });
+
+  it('a login another tab saved before this tab links an account', async () => {
+    const one = steps(page);
+    await one.createVault(PW);
+    const second = await context.newPage();
+    await second.goto(site.url + '/app/');
+    await steps(second).unlock(PW);
+    await steps(second).add('From tab two');
+    await second.close();
+    await one.createAccount('me@example.com', PW);
+    await lockAndUnlock();
+    expect(await one.names()).toEqual(['From tab two']);
+    expect(await cloudNames()).toEqual(['From tab two']);
+  });
+
+  it('a login another tab saves while this tab is signing in to an account', async () => {
+    const theirs = newSalt();
+    const s = await cloud.signUp('me@example.com', await cloud.authHash(PW, 'me@example.com'));
+    await cloud.saveVault(s, await seal(await deriveKey(PW, theirs, ITER), theirs, ITER, { entries: [entry({ service: 'In the account' })] }), 0);
+    const one = steps(page);
+    await one.createVault(PW);
+    const second = await context.newPage();
+    await second.goto(site.url + '/app/');
+    const two = steps(second);
+    await two.unlock(PW);
+    let asked!: () => void;
+    let release!: () => void;
+    const started = new Promise<void>((r) => (asked = r));
+    const gate = new Promise<void>((r) => (release = r));
+    be.hooks.before = async (path) => {
+      if (!path.includes('/vaults')) return;
+      be.hooks.before = undefined;
+      asked();
+      await gate;
+    };
+    await page.click('#bSettings');
+    await page.fill('#aEmail', 'me@example.com');
+    await page.fill('#acctPw', PW);
+    await page.click('#bSignIn');
+    await started;
+    await two.add('Meanwhile');
+    await second.close();
+    release();
+    await one.saveCode(); // that account had no recovery code yet
+    await expect.poll(() => one.names()).toEqual(['In the account', 'Meanwhile']);
+    await expect.poll(() => cloudNames(), { timeout: 15_000 }).toEqual(['In the account', 'Meanwhile']);
   });
 });
 

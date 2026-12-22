@@ -87,6 +87,13 @@
   </div>
   <form class="cmd" id="fCmd" autocomplete="off"><input id="cmd" placeholder="…or type a key name" aria-label="Type a key name"><button class="btn">Go</button></form>
 
+  <form class="card" id="fKept" autocomplete="off" style="padding:12px;margin:10px 0" hidden>
+    <p class="small" style="margin:0 0 6px"><strong>Some logins in this browser may not have synced</strong> before your master password was changed. To add them, enter the master password you used here before.</p>
+    <label for="keptPw">Previous master password</label><input id="keptPw" type="password" autocomplete="off" required>
+    <div class="err" id="keptErr" role="alert"></div>
+    <div class="actions"><button type="button" class="btn ghost danger" id="bKeptDrop">Delete them</button><span class="sp"></span><button class="btn pri" id="bKeptAdd">Add them</button></div>
+  </form>
+
   <div class="card answer" id="answer" hidden></div>
 
   <div id="siteBox" hidden>
