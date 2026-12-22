@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["node", "vite/client", "chrome", "dom-speech-recognition"], "allowImportingTsExtensions": true },
+  "include": ["core", "tests", "vitest.config.ts"],
+  "exclude": ["tests/legacy"]
+}

@@ -1,55 +1,87 @@
 {
- "headers": [
-  {
-   "source": "/(.*)",
-   "headers": [
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run vercel-build",
+  "outputDirectory": "dist",
+  "headers": [
     {
-     "key": "X-Content-Type-Options",
-     "value": "nosniff"
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self), camera=(), geolocation=(), payment=(self \"https://buy.paddle.com\" \"https://sandbox-buy.paddle.com\")"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
     },
     {
-     "key": "Referrer-Policy",
-     "value": "strict-origin-when-cross-origin"
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     },
     {
-     "key": "Permissions-Policy",
-     "value": "microphone=(self), camera=(), geolocation=(), payment=(self \"https://buy.paddle.com\" \"https://sandbox-buy.paddle.com\")"
+      "source": "/app/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     },
     {
-     "key": "Strict-Transport-Security",
-     "value": "max-age=31536000; includeSubDomains"
-    },
-    {
-     "key": "X-Frame-Options",
-     "value": "DENY"
+      "source": "/app/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "source": "/sw.js",
-   "headers": [
+  ],
+  "cleanUrls": false,
+  "redirects": [
     {
-     "key": "Cache-Control",
-     "value": "no-cache"
+      "source": "/app",
+      "destination": "/app/",
+      "permanent": true
     }
-   ]
-  },
-  {
-   "source": "/app/sw.js",
-   "headers": [
+  ],
+  "rewrites": [
     {
-     "key": "Cache-Control",
-     "value": "no-cache"
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/refund",
+      "destination": "/refund.html"
+    },
+    {
+      "source": "/upgrade",
+      "destination": "/upgrade.html"
     }
-   ]
-  }
- ],
- "cleanUrls": false,
- "redirects": [
-  {
-   "source": "/app",
-   "destination": "/app/",
-   "permanent": true
-  }
- ]
+  ]
 }

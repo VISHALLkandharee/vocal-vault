@@ -3,160 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://qffxuparxtkswyylitmo.supabase.co; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://qffxuparxtkswyylitmo.supabase.co; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ff5a36">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vocal Vault">
 <title>Vocal Vault</title>
-<style>
-/* VOICE: calm, precise, trustworthy — a security tool that talks back.
-   IDEA: a recorder's red "rec" light: speak a key name, the vault answers.
-   PICTURE: the big mic orb is the hero; the answer card sits right under it.
-   COLOUR and TYPE: deep green-black / paper white, one signal red accent; system grotesk.
-   LAYOUT: one column — orb, answer, vault list. Stacks cleanly to 360px. */
-:root{color-scheme:light dark;
---bg:light-dark(#f4f5f2,#0e1210);--card:light-dark(#ffffff,#161c19);--card2:light-dark(#eef0ec,#1d2420);
---ink:light-dark(#121614,#eef2ef);--mute:light-dark(#5b645f,#93a098);--line:light-dark(#dde2dd,#28322d);
---acc:#ff5a36;--acc2:light-dark(#d93d1b,#ff7a5c);--ok:light-dark(#137a52,#3fcf95);--warn:light-dark(#9a6200,#f0b23c);--bad:light-dark(#c62f22,#ff6b5e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;min-height:100vh}
-button,input,select,textarea{font:inherit;color:inherit}
-.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 64px}
-h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
-h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.02em}
-h2{font-size:20px}
-.mute{color:var(--mute)}.small{font-size:14px}
-.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.btn:hover{border-color:var(--mute)}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-.btn.pri:hover{background:var(--acc2)}
-.btn.ghost{background:transparent}
-.btn.danger{color:var(--bad)}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-html{-webkit-tap-highlight-color:transparent}
-button,.chip,.item{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.orb{-webkit-user-select:none;user-select:none;outline:none;-webkit-touch-callout:none;transition:transform .12s ease}
-.orb:active{transform:scale(.95)}
-.orb:focus:not(:focus-visible){outline:none}
-.orb:focus-visible{outline:none;box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--acc),0 18px 50px -12px rgba(255,90,54,.55)}
-@media (prefers-reduced-motion:reduce){.orb{transition:none}.orb:active{transform:none}}
-input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:16px}
-textarea{min-height:80px;resize:vertical}
-label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
-.hint{font-size:13px;color:var(--mute);margin-top:4px}
-.err{color:var(--bad);font-size:14px;min-height:1.4em;margin-top:8px}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.inline{display:flex;gap:8px;align-items:center}
-.inline>input{flex:1}
-@media(max-width:600px){#dEntry .inline{flex-wrap:wrap}#dEntry .inline>input{flex:1 1 100%}#dEntry .inline>.btn{flex:1}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
-.hidden{display:none!important}
-
-/* gate screens */
-.gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
-.gate .card{width:100%;max-width:440px;padding:28px}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.logo{width:40px;height:40px;border-radius:12px;background:var(--acc);display:grid;place-items:center;flex:none}
-.meter{height:6px;border-radius:6px;background:var(--card2);overflow:hidden;margin-top:8px}
-.meter i{display:block;height:100%;width:0;transition:width .2s;background:var(--bad)}
-
-/* header */
-header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
-header.top .brand{margin:0}
-header.top .acts{display:flex;gap:8px}
-
-/* orb */
-.stage{display:grid;justify-items:center;text-align:center;padding:28px 0 8px}
-.orb{position:relative;width:min(200px,52vw);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;
-background:radial-gradient(circle at 35% 30%,#ff8a6b,var(--acc) 55%,#b8300f);color:#fff;box-shadow:0 18px 50px -12px rgba(255,90,54,.55),inset 0 -10px 30px rgba(0,0,0,.25);display:grid;place-items:center}
-.orb svg{width:34%;height:34%}
-.orb::before,.orb::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid var(--acc);opacity:0}
-.orb.on::before{animation:ring 1.6s ease-out infinite}.orb.on::after{animation:ring 1.6s ease-out .8s infinite}
-.orb.busy{filter:saturate(.6)}
-@keyframes ring{from{transform:scale(.9);opacity:.7}to{transform:scale(1.35);opacity:0}}
-@media (prefers-reduced-motion:reduce){.orb.on::before{animation:none;opacity:.6}.orb.on::after{animation:none}}
-.status{font-size:20px;font-weight:600;margin-top:22px;min-height:1.5em;max-width:460px;text-wrap:balance}
-.status.long{font-size:15px;font-weight:500;line-height:1.45;color:var(--mute)}
-.heard{color:var(--mute);min-height:1.5em;margin-top:4px;overflow-wrap:anywhere}
-.try{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
-.chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
-.chip:hover{border-color:var(--acc)}
-form.cmd{display:flex;gap:8px;margin-top:20px;width:100%;max-width:520px}
-form.cmd input{flex:1}
-
-/* answer */
-.answer{margin-top:20px;border-color:var(--acc);border-width:2px}
-.ans-head{display:flex;align-items:center;gap:14px}
-.av{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:18px}
-.field{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
-.ans-head+.field{margin-top:14px}
-.field .k{width:90px;flex:none;font-size:14px;color:var(--mute)}
-.field .v{flex:1 1 140px;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px}
-.field .btn{min-height:40px;padding:0 12px}
-.alts{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-
-/* list */
-.listhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:36px 0 12px;flex-wrap:wrap}
-.search{margin-bottom:12px}
-ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);cursor:pointer}
-.item:hover{border-color:var(--mute)}
-.item .meta{flex:1;min-width:0}
-.item .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .s{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--mute);margin-left:6px;vertical-align:1px}
-.tag.w{color:var(--warn)}
-.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
-.item .btn{min-height:40px;padding:0 12px}
-
-/* dialogs */
-dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
-dialog::backdrop{background:rgba(8,12,10,.55);backdrop-filter:blur(2px)}
-html:has(dialog[open]){overflow:hidden}
-dialog[open]{animation:dlgIn .16s ease-out;overscroll-behavior:contain}
-@keyframes dlgIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
-.dhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.xbtn{width:40px;height:40px;border-radius:10px;border:0;background:transparent;color:var(--mute);font-size:18px;cursor:pointer;flex:none}
-.xbtn:hover{background:var(--card2);color:var(--ink)}
-dialog.shake{animation:shk .3s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-dialog form,dialog .dbody{padding:22px}
-.dfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
-.dfoot .sp{flex:1}
-details.sec{border-top:1px solid var(--line);padding:14px 0}
-details.sec summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
-.kitcode{font:600 18px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;padding:14px 10px;margin:12px 0;border:1px dashed var(--line);border-radius:12px;background:var(--bg);word-break:break-word;user-select:all}
-.linkbtn{background:none;border:0;padding:0;margin-top:10px;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
-.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}
-.switch input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--acc)}
-.switch span{font-weight:600;font-size:15px}
-
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;max-width:calc(100vw - 32px);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.3)}
-footer.note .applinks a{color:inherit}
-footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
-@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.field .k{width:70px}header.top .acts .lbl{display:none}}
-</style>
+<link rel="stylesheet" href="/src/app.css">
 </head>
 <body>
 
 <!-- unsupported -->
 <section id="scrUnsupported" class="gate hidden"><div class="card">
   <h2>Can't run here</h2>
-  <p class="mute">Vocal Vault needs a secure browser context (https://, localhost, or a file opened in Chrome/Edge/Safari/Firefox) and working local storage. Open it from a local server (<code>npx serve</code>) or your deployed https URL.</p>
+  <p class="mute">Vocal Vault needs a secure page (https) and working browser storage. Open it at <a href="https://vocalvault.vishallkumar.com/app/">vocalvault.vishallkumar.com/app</a> in a normal (not private) window.</p>
 </div></section>
 
 <!-- setup -->
 <section id="scrSetup" class="gate hidden"><div class="card">
   <div class="brand"><div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h1>Vocal Vault</h1></div>
-  <p class="mute" id="setupIntro">There’s no vault in this browser yet. Create a master password. It encrypts every password you save, on this device only. <strong>It cannot be recovered</strong> — if you forget it, the vault is gone.</p>
+  <p class="mute" id="setupIntro">There’s no vault in this browser yet. Create a master password. It encrypts every password you save, on this device only. <strong>Nobody can reset it for you</strong>, not even us, so next you’ll get a recovery code to keep safe.</p>
   <form id="fSetup" autocomplete="off">
     <label for="sPw">Master password</label>
     <input id="sPw" type="password" autocomplete="new-password" required minlength="10">
@@ -208,7 +78,7 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
     <div class="acts">
       <button class="btn ghost" id="bSettings" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Settings</span></button>
       <button class="btn hidden" id="bInstall">Install app</button>
-      <button class="btn" id="bLock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="lbl">Lock</span></button>
+      <button class="btn" id="bLock" aria-label="Lock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="lbl">Lock</span></button>
     </div>
   </header>
 
@@ -229,6 +99,13 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
     <button class="btn ghost" id="lnLater" style="width:100%;margin-top:6px;min-height:36px">Remind me later</button>
   </div>
 
+  <form id="fKept" autocomplete="off"><div id="keptNote" class="card hidden" role="note" style="padding:14px 16px;margin:12px 0">
+    <p class="small" style="margin:0 0 6px"><strong>Some logins on this device may not have synced</strong> before your master password was changed. To add them, enter the master password you used here before.</p>
+    <label for="keptPw">Previous master password</label><input id="keptPw" type="password" autocomplete="off" data-lpignore="true" data-1p-ignore required>
+    <div class="err" id="keptErr" role="alert"></div>
+    <div class="row2"><button type="button" class="btn ghost" id="bKeptDrop">Delete them</button><button class="btn pri" id="bKeptAdd">Add them</button></div>
+  </div></form>
+
   <section id="answer" class="card answer hidden" aria-live="polite"></section>
 
   <div class="listhead">
@@ -239,7 +116,7 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
   <ul class="list" id="list"></ul>
 
   <footer class="note">
-    <span class="applinks"><a href="/">Vocal Vault home</a> · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a></span><br>
+    <span class="applinks"><a href="/">Vocal Vault home</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds</a></span><br>
     Encrypted with AES-256-GCM; key derived from your master password with PBKDF2-SHA256 (600,000 rounds). Your passwords are encrypted on this device before anything is synced, so the server only ever stores scrambled data. Chrome and Edge send your <em>spoken audio</em> to their speech service to turn it into text, so you only ever say the key name, never the password. Auto-locks after inactivity; copied passwords are cleared from the clipboard after 30 seconds. Press <kbd>V</kbd> to talk, <kbd>/</kbd> to type.
   </footer>
 </div></main>
@@ -279,7 +156,7 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
       <div class="row2" style="margin-top:8px"><button class="btn pri" id="bCreate">Create account</button><button class="btn" id="bSignIn">Sign in</button></div>
     </div>
     <div id="acctIn" class="hidden">
-      <p style="margin:8px 0 2px"><strong id="aWho"></strong><br><span class="small mute" id="aPlan"></span></p>
+      <p style="margin:8px 0 2px"><strong id="aWho" style="overflow-wrap:anywhere"></strong><br><span class="small mute" id="aPlan"></span></p>
       <p class="small mute" id="aSync" style="margin:4px 0"></p>
       <button class="btn pri hidden" style="width:100%;margin-bottom:8px" id="bUpgrade">Upgrade to Pro — from $3/month</button>
       <button class="btn hidden" style="width:100%;margin-bottom:8px" id="bManage">Manage subscription</button>
@@ -299,9 +176,9 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
   </select>
   <label for="pLock">Auto-lock after</label>
   <select id="pLock"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select>
-  <div class="switch"><span>Spoken replies (“Found Instagram, copied”)</span><input type="checkbox" id="pSpeak"></div>
-  <div class="switch"><div><span>Read passwords aloud</span><div class="hint">Off by default. Anyone nearby — or any recording device — will hear it.</div></div><input type="checkbox" id="pRead"></div>
-  <div class="switch"><span>Copy automatically when found</span><input type="checkbox" id="pAuto"></div>
+  <div class="switch"><span>Spoken replies (“Found Instagram, copied”)</span><input type="checkbox" id="pSpeak" aria-label="Spoken replies"></div>
+  <div class="switch"><div><span>Read passwords aloud</span><div class="hint">Off by default. Anyone nearby — or any recording device — will hear it.</div></div><input type="checkbox" id="pRead" aria-label="Read passwords aloud"></div>
+  <div class="switch"><span>Copy automatically when found</span><input type="checkbox" id="pAuto" aria-label="Copy automatically when found"></div>
 
   <details class="sec"><summary>Change master password</summary>
     <form id="fChange" autocomplete="off">
@@ -340,7 +217,7 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
   <ul class="small" style="padding-left:18px;margin:6px 0 10px;line-height:1.5">
     <li>Your account and its cloud copy will be deleted for good on <strong id="delWhen"></strong>, 7 days from now.</li>
     <li>Until then you can sign in and tap <strong>Cancel deletion</strong> to keep everything.</li>
-    <li id="delPlan" class="hidden">Your Pro plan stops renewing now, so you won’t be charged again. You keep Pro until the account is deleted. Paid time left after that date is not refunded, except under our <a href="/refund.html" target="_blank" rel="noopener">Refund Policy</a>.</li>
+    <li id="delPlan" class="hidden">Your Pro plan stops renewing now, so you won’t be charged again. You keep Pro until the account is deleted. Paid time left after that date is not refunded, except under our <a href="/refund" target="_blank" rel="noopener">Refund Policy</a>.</li>
     <li>The passwords on this device stay here. Download a backup if you want to keep them. To remove them from this device, use Erase vault.</li>
   </ul>
   <button type="button" class="btn" id="bDelBackup" style="width:100%">Download encrypted backup</button>
@@ -367,6 +244,8 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
   <p class="small mute" style="margin:6px 0 4px" id="rIntro">Enter your recovery code and choose a new master password. Your saved passwords stay as they are.</p>
   <div id="rEmailWrap"><label for="rEmail">Account email</label><input id="rEmail" type="email" autocomplete="email" maxlength="200"></div>
   <label for="rCode">Recovery code</label><input id="rCode" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX">
+  <div id="rEmailCodeWrap" class="hidden"><label for="rEmailCode">Code from your email</label><input id="rEmailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" spellcheck="false">
+    <div class="hint" id="rEmailHint"></div><button type="button" class="linkbtn small mute" id="rResend">Send a new code</button></div>
   <label for="rPw">New master password</label><input id="rPw" type="password" autocomplete="new-password">
   <div class="hint">At least 10 characters. A short sentence works well.</div>
   <label for="rPw2">Confirm new master password</label><input id="rPw2" type="password" autocomplete="new-password">
@@ -376,696 +255,6 @@ footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
 
 <div class="toast hidden" id="toast" role="status"></div>
 
-<script src="core.js"></script>
-<script src="sync.js"></script>
-<script>
-{
-'use strict';
-const $=s=>document.querySelector(s);
-const te=new TextEncoder(),td=new TextDecoder();
-const STORE='vv.vault.v1',PREFS='vv.prefs.v1',FAIL='vv.fail.v1';
-const ITER=600000;
-const COLORS=['#e4572e','#2e86ab','#7b2cbf','#1b998b','#c2410c','#4361ee','#b5179e','#2a9d8f','#d00000','#3a5a40'];
-
-/* ---------- utils ---------- */
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
-function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
-function randInt(n){const lim=Math.floor(4294967296/n)*n,a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
-function uid(){return crypto.randomUUID?crypto.randomUUID():[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('')}
-function lsGet(k){try{return localStorage.getItem(k)}catch{return null}}
-function lsSet(k,v){localStorage.setItem(k,v)}
-function lsDel(k){try{localStorage.removeItem(k)}catch{}}
-let toastT;function toast(m,ms=2600){const t=$('#toast');const ds=document.querySelectorAll('dialog[open]'),d=ds[ds.length-1];if(t.parentNode!==(d||document.body))(d||document.body).appendChild(t);t.textContent=m;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),ms)}
-function colorFor(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]}
-function show(id){for(const s of ['#scrUnsupported','#scrSetup','#scrUnlock','#scrApp'])$(s).classList.toggle('hidden',s!==id);if(id==='#scrUnlock')try{renderUnlockWho()}catch{}}
-
-/* ---------- prefs (not secret) ---------- */
-const prefs=Object.assign({lang:navigator.language&&/^(en|ur|hi|ar|es|fr|de)/.test(navigator.language)?navigator.language:'en-US',lock:15,speak:true,read:false,auto:true},(()=>{try{return JSON.parse(lsGet(PREFS))||{}}catch{return{}}})());
-function savePrefs(){try{lsSet(PREFS,JSON.stringify(prefs))}catch{}}
-
-/* ---------- crypto ---------- */
-let key=null,salt=null,iter=ITER,vault=null;
-async function deriveKey(pw,s,it){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
-async function sealWith(k,s,it,data){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,te.encode(JSON.stringify(data)));return{app:'vocal-vault',v:1,kdf:'PBKDF2-SHA256',iter:it,salt:b64(s),iv:b64(iv),ct:b64(ct)}}
-async function persist(){vault.updated=Date.now();lsSet(STORE,JSON.stringify(await sealWith(key,salt,iter,vault)));saveSess();scheduleSync()}
-async function openBlob(blob,pw){
-  if(!blob||blob.app!=='vocal-vault'||!blob.salt||!blob.iv||!blob.ct)throw new Error('format');
-  const s=unb64(blob.salt),k=await deriveKey(pw,s,blob.iter||ITER);
-  let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(blob.iv)},k,unb64(blob.ct))}catch{throw new Error('password')}
-  const data=JSON.parse(td.decode(pt));if(!Array.isArray(data.entries))throw new Error('format');
-  return{k,s,iter:blob.iter||ITER,data};
-}
-
-/* ---------- voice matching ---------- */
-const NUM={zero:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10'};
-const STOP=new Set('a an the my me i im please hey hi ok okay give show tell get find what whats is are for of to password passwords passcode pass pin key account accounts login log in open copy fetch bring need want can you could would read say do my mine this that number code'.split(' '));
-function norm(s){return String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean).map(w=>NUM[w]||w).join(' ')}
-function core(s){return norm(s).split(' ').filter(t=>t&&!STOP.has(t))}
-function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i),c=new Array(n+1);for(let i=1;i<=m;i++){c[0]=i;for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));[p,c]=[c,p]}return p[n]}
-function sim(a,b){if(!a||!b)return 0;if(a===b)return 1;return 1-lev(a,b)/Math.max(a.length,b.length)}
-function namesOf(e){return[e.keyName,...(e.aliases||[]),e.service].map(norm).filter(Boolean)}
-function score(query,e){
-  const full=' '+norm(query)+' ',qt=core(query),qc=qt.join(' ');if(!qc)return 0;
-  let best=0;
-  for(const n of namesOf(e)){
-    let s=Math.max(sim(qc,n),sim(qc.replace(/ /g,''),n.replace(/ /g,'')));
-    if(n.length>=3&&full.includes(' '+n+' '))s=Math.max(s,.96);
-    const nt=n.split(' ');let hit=0;for(const t of nt){let m=0;for(const u of qt)m=Math.max(m,sim(t,u));hit+=m}
-    s=Math.max(s,hit/nt.length*.92);
-    let qcov=0;for(const u of qt){let m=0;for(const t of nt)m=Math.max(m,sim(t,u));qcov+=m}qcov/=qt.length;
-    if(qcov>=.9)s=Math.max(s,.75+.2*Math.min(1,qt.length/nt.length));
-    best=Math.max(best,s);
-  }
-  return best;
-}
-function findBest(alts){
-  let ranked=[];
-  for(const q of alts){const r=vault.entries.map(e=>({e,s:score(q,e)}));for(const x of r){const y=ranked.find(z=>z.e===x.e);if(!y)ranked.push(x);else y.s=Math.max(y.s,x.s)}}
-  ranked=ranked.filter(x=>x.s>=.6).sort((a,b)=>b.s-a.s);
-  return ranked;
-}
-function intent(text){
-  const n=norm(text);
-  if(/^(lock|lock (the )?(app|vault)|close( the)? vault|lock it)$/.test(n))return{type:'lock'};
-  const m=n.match(/^(?:add|save|new|create|store|remember)\b(.*)$/);
-  if(m){const name=core(m[1].replace(/\bnew\b/g,'')).join(' ');return{type:'add',name}}
-  return{type:'get'};
-}
-
-/* ---------- speech out ---------- */
-const SYM={'!':'exclamation mark','@':'at sign','#':'hash','$':'dollar','%':'percent','^':'caret','&':'ampersand','*':'star','(':'open bracket',')':'close bracket','-':'dash','_':'underscore','=':'equals','+':'plus','.':'dot',',':'comma','?':'question mark','/':'slash','\\':'backslash',':':'colon',';':'semicolon','~':'tilde','[':'open square bracket',']':'close square bracket','{':'open curly bracket','}':'close curly bracket','<':'less than','>':'greater than','|':'pipe','"':'double quote',"'":'apostrophe','`':'backtick',' ':'space'};
-function spell(p){return[...p].map(c=>/[A-Z]/.test(c)?'capital '+c:/[a-z0-9]/.test(c)?c:(SYM[c]||c)).join(', ')}
-/* speak, then continue (e.g. listen again) once the sentence has finished */
-function sayThen(t,next){
-  let fired=false;const go=()=>{if(fired)return;fired=true;if(next)setTimeout(next,250)};
-  if(!prefs.speak||!('speechSynthesis' in window)){go();return}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=prefs.lang;u.rate=1.02;u.onend=go;u.onerror=go;speechSynthesis.speak(u);setTimeout(go,2000+t.length*85)}catch{go()}
-}
-let convo={tries:0,pick:null},viaVoice=false;
-const resetConvo=()=>{convo={tries:0,pick:null}};
-const exampleKey=()=>(vault&&vault.entries[0]&&vault.entries[0].keyName)||'insta';
-function askAgain(spoken,status){
-  setStatus(status);
-  if(!viaVoice){say(spoken.replace(/ Say another name\.| Which account\?$/,''));return} // typed: answer, but don't open the mic
-  if(convo.tries>=2){resetConvo();sayThen('Okay. You can also type the name below.');return}
-  convo.tries++;
-  sayThen(spoken,()=>{if(vault&&!document.hidden&&!listening)listen(true)});
-}
-const ORD_W=[/\b(first|1st)\b/,/\b(second|2nd)\b/,/\b(third|3rd)\b/],ORD_N=[/\b(one|1)\b/,/\b(two|2)\b/,/\b(three|3)\b/];
-function ordinalPick(text,cands){const t=String(text).toLowerCase();for(const set of [ORD_W,ORD_N]){const i=set.findIndex(re=>re.test(t));if(i>=0&&cands[i])return cands[i]}return null}
-const listNames=es=>es.length===2?`${es[0].service} or ${es[1].service}`:es.slice(0,-1).map(e=>e.service).join(', ')+`, or ${es[es.length-1].service}`;
-function say(t,force){if((!prefs.speak&&!force)||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=prefs.lang;u.rate=force?.85:1.02;speechSynthesis.speak(u)}catch{}}
-
-/* ---------- clipboard ---------- */
-let clipT=null,clipVal=null;
-async function copy(text,label){
-  try{await navigator.clipboard.writeText(text)}catch{toast('Copy blocked by the browser — tap Copy');return false}
-  clipVal=text;clearTimeout(clipT);
-  clipT=setTimeout(async()=>{try{if(clipVal)await navigator.clipboard.writeText('')}catch{}clipVal=null},30000);
-  toast((label||'Copied')+' — clears in 30s');return true;
-}
-
-/* ---------- strength / generator ---------- */
-function strength(p){if(!p)return{s:0,l:'',bits:0};let pool=0;if(/[a-z]/.test(p))pool+=26;if(/[A-Z]/.test(p))pool+=26;if(/\d/.test(p))pool+=10;if(/[^a-zA-Z0-9]/.test(p))pool+=33;
-  let bits=p.length*Math.log2(pool||1);if(/(.)\1\1/.test(p))bits-=12;if(/^(password|qwerty|123456|letmein|admin|welcome|iloveyou)/i.test(p))bits=Math.min(bits,15);
-  const s=bits<40?1:bits<60?2:bits<80?3:4;return{s,bits:Math.max(0,Math.round(bits)),l:['','Weak','Fair','Good','Strong'][s]}}
-function paintMeter(el,hint,p,extra){const r=strength(p);el.style.width=(r.s*25)+'%';el.style.background=['var(--bad)','var(--bad)','var(--warn)','var(--ok)','var(--ok)'][r.s];if(hint)hint.textContent=p?`${r.l} · ~${r.bits} bits${extra||''}`:''}
-function gen(len=20){const sets=['abcdefghijkmnopqrstuvwxyz','ABCDEFGHJKLMNPQRSTUVWXYZ','23456789','!@#$%^&*-_=+?'],all=sets.join('');const out=sets.map(s=>s[randInt(s.length)]);while(out.length<len)out.push(all[randInt(all.length)]);for(let i=out.length-1;i>0;i--){const j=randInt(i+1);[out[i],out[j]]=[out[j],out[i]]}return out.join('')}
-function reuseCount(e){return vault.entries.filter(o=>o.id!==e.id&&o.password===e.password).length}
-
-/* ---------- rendering ---------- */
-let current=null,revealT=null;
-function avatar(e){return`<div class="av" style="background:${colorFor(e.service)}" aria-hidden="true">${esc((e.service||'?').trim().charAt(0).toUpperCase())}</div>`}
-function renderList(){if(typeof renderLocalNote==="function")try{renderLocalNote()}catch{}
-  const q=norm($('#search').value);
-  const items=vault.entries.filter(e=>!q||norm([e.service,e.keyName,...(e.aliases||[]),e.username].join(' ')).includes(q)).sort((a,b)=>a.service.localeCompare(b.service));
-  $('#count').textContent=vault.entries.length?`· ${vault.entries.length}`:'';
-  $('#list').innerHTML=items.length?items.map(e=>{const r=reuseCount(e),w=strength(e.password).s<=1;return`<li class="item" data-id="${esc(e.id)}">${avatar(e)}<div class="meta"><div class="t">${esc(e.service)}${r?'<span class="tag w">reused</span>':''}${w?'<span class="tag w">weak</span>':''}</div><div class="s">Say “${esc(e.keyName)}”${e.username?' · '+esc(e.username):''}</div></div><button class="btn" data-act="copy">Copy</button><button class="btn ghost" data-act="edit" aria-label="Edit ${esc(e.service)}">Edit</button></li>`}).join('')
-    :`<li class="empty">${vault.entries.length?'No matches.':'No accounts yet. Add one, give it a voice key name like “insta”, then just say it.'}</li>`;
-  const sample=vault.entries.slice(0,3).map(e=>e.keyName);
-  $('#try').innerHTML=(sample.length?sample:['add instagram']).map(k=>`<button class="chip" data-say="${esc(k)}">“${esc(k)}”</button>`).join('');
-}
-function renderAnswer(e,others){
-  current=e;const a=$('#answer');
-  if(!e){a.classList.add('hidden');return}
-  a.classList.remove('hidden');
-  const rc=reuseCount(e);
-  a.innerHTML=`<div class="ans-head">${avatar(e)}<div class="meta" style="flex:1"><h2>${esc(e.service)}</h2><div class="small mute">Voice key “${esc(e.keyName)}”${rc?` · <span style="color:var(--warn)">same password used on ${rc} other account${rc>1?'s':''}</span>`:''}</div></div><button class="btn ghost" data-act="close" aria-label="Close">✕</button></div>
-  ${e.username?`<div class="field"><span class="k">Username</span><span class="v" id="aUser"></span><button class="btn" data-act="cuser">Copy</button></div>`:''}
-  <div class="field"><span class="k">Password</span><span class="v" id="aPw">••••••••••••</span><button class="btn" data-act="reveal">Show</button><button class="btn pri" data-act="cpw">Copy</button></div>
-  ${e.notes?`<div class="field"><span class="k">Notes</span><span class="v" id="aNotes" style="font-family:inherit;white-space:pre-wrap"></span></div>`:''}
-  <div class="alts">${prefs.read?'':''}<button class="btn ghost" data-act="speak">Read password aloud</button><button class="btn ghost" data-act="edit">Edit</button>${others&&others.length?`<span class="small mute">Not it?</span>${others.map(o=>`<button class="chip" data-pick="${esc(o.id)}">${esc(o.service)}</button>`).join('')}`:''}</div>`;
-  if(e.username)$('#aUser').textContent=e.username;
-  if(e.notes)$('#aNotes').textContent=e.notes;
-  clearTimeout(revealT);
-}
-function setStatus(t,heard){const s=$('#status');s.textContent=t;s.classList.toggle('long',String(t).length>42);if(heard!==undefined)$('#heard').textContent=heard}
-
-/* ---------- command handling ---------- */
-async function handle(text,alts){
-  if(!vault)return;
-  alts=(alts&&alts.length?alts:[text]).filter(Boolean);
-  // answering "Did you mean A or B?"
-  if(convo.pick){
-    const cands=convo.pick;let pick=ordinalPick(text,cands);
-    if(!pick){const r=cands.map(e=>({e,s:Math.max(...alts.map(q=>score(q,e)))})).sort((a,b)=>b.s-a.s);if(r[0]&&r[0].s>=.45&&(!r[1]||r[0].s-r[1].s>.05))pick=r[0].e}
-    if(pick){resetConvo();return found(pick,[])}
-    return askAgain(`Say ${listNames(cands)}.`,'Which one?');
-  }
-  const it=intent(text);
-  if(it.type==='lock'){resetConvo();say('Locked');lock();return}
-  if(it.type==='add'){resetConvo();openEntry(null,it.name);setStatus(it.name?`Adding “${it.name}”`:'Adding a new account');return}
-  if(!vault.entries.length){resetConvo();setStatus('Your vault is empty');say('Your vault is empty. Add an account first.');return}
-  if(!core(text).length)return askAgain(`Which account? Say its name, like ${exampleKey()}.`,'Which account?');
-  const r=findBest(alts);
-  if(!r.length){renderAnswer(null);const w=core(text).join(' ');return askAgain(`I couldn't find ${w}. Say another name.`,`No match for “${w}”`)}
-  const top=r[0],close=r.slice(1,3).filter(x=>top.s-x.s<.06).map(x=>x.e);
-  if(close.length){
-    const cands=[top.e,...close];convo.pick=cands;renderAnswer(top.e,close);
-    return askAgain(`Did you mean ${listNames(cands)}?`,'Which one did you mean?');
-  }
-  resetConvo();
-  found(top.e,r.slice(1,4).filter(x=>top.s-x.s<.15).map(x=>x.e));
-}
-async function found(e,others){
-  renderAnswer(e,others);
-  let copied=false;if(prefs.auto)copied=await copy(e.password,`${e.service} password copied`);
-  setStatus(`Found ${e.service}`);
-  if(prefs.read)say(`${e.service}. Password: ${spell(e.password)}`,true);
-  else say(`Found ${e.service}.${copied?' Password copied.':' Tap copy to use it.'}`);
-  $('#answer').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});
-}
-
-/* ---------- speech in ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,listening=false,stopping=false;
-function listen(fromConvo){
-  if(!vault)return;
-  if(fromConvo!==true)resetConvo();
-  if(!SR){setStatus('Voice isn\u2019t supported in this browser','Use Chrome, Edge or Safari — or type below.');$('#cmd').focus();return}
-  if(listening){stopping=true;try{rec.stop()}catch{}return}
-  stopping=false;
-  try{speechSynthesis&&speechSynthesis.cancel()}catch{}
-  rec=new SR();rec.lang=prefs.lang;rec.interimResults=true;rec.maxAlternatives=4;rec.continuous=false;
-  let done=false;
-  rec.onstart=()=>{listening=true;$('#orb').classList.add('on');setStatus('Listening…',convo.pick?listNames(convo.pick)+'?':'Say an account name, like \u201c'+exampleKey()+'\u201d')};
-  rec.onresult=ev=>{let txt='';for(const r of ev.results)txt+=r[0].transcript;$('#heard').textContent='“'+txt.trim()+'”';
-    const last=ev.results[ev.results.length-1];if(last.isFinal&&!done){done=true;viaVoice=true;const alts=[...last].map(a=>a.transcript);handle(txt,[txt,...alts])}};
-  rec.onerror=ev=>{viaVoice=true;done=true;if(ev.error==='no-speech')return askAgain(convo.pick?`Say ${listNames(convo.pick)}.`:'I didn\u2019t catch that. Which account?','Didn\u2019t hear anything');const m={'not-allowed':micHelp(),'service-not-allowed':'Speech service unavailable — type instead','no-speech':'Didn\u2019t hear anything — try again','audio-capture':'No microphone found','network':'Speech service needs a connection — type instead'}[ev.error]||('Voice error: '+ev.error);setStatus(m)};
-  rec.onend=()=>{listening=false;$('#orb').classList.remove('on');if(!done&&stopping){done=true;setStatus('Stopped. Tap the mic to try again.')}if(!done){done=true;viaVoice=true;askAgain('I didn\u2019t catch that. Which account?','Didn\u2019t hear anything')}};
-  try{rec.start()}catch{setStatus('Couldn\u2019t start the microphone')}
-}
-
-/* ---------- entry dialog ---------- */
-let editing=null;
-function openEntry(e,preName){
-  editing=e;$('#eTitle').textContent=e?'Edit account':'Add account';
-  const pretty=preName?preName.replace(/\b\w/g,c=>c.toUpperCase()):'';
-  $('#eService').value=e?e.service:pretty;$('#eKey').value=e?e.keyName:(preName||'');
-  $('#eAliases').value=e?(e.aliases||[]).join(', '):'';$('#eUser').value=e?e.username||'':'';
-  $('#ePw').value=e?e.password:'';$('#ePw').type='password';$('#eShow').textContent='Show';$('#eNotes').value=e?e.notes||'':'';
-  $('#eErr').textContent='';$('#eDel').classList.toggle('hidden',!e);$('#eDel').textContent='Delete';delete $('#eDel').dataset.armed;
-  paintMeter($('#eMeter'),$('#eHint'),$('#ePw').value);
-  $('#dEntry').showModal();entrySnap=entryState();(e||preName?$('#eUser'):$('#eService')).focus();
-}
-$('#ePw').addEventListener('input',()=>paintMeter($('#eMeter'),$('#eHint'),$('#ePw').value));
-$('#eShow').onclick=()=>{const p=$('#ePw');p.type=p.type==='password'?'text':'password';$('#eShow').textContent=p.type==='password'?'Show':'Hide'};
-$('#eGen').onclick=()=>{$('#ePw').value=gen(20);$('#ePw').type='text';$('#eShow').textContent='Hide';paintMeter($('#eMeter'),$('#eHint'),$('#ePw').value)};
-$('#eCancel').onclick=()=>$('#dEntry').close();
-$('#eDel').onclick=async()=>{const b=$('#eDel');if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again to delete';return}
-  vault.entries=vault.entries.filter(x=>x.id!==editing.id);vault.deleted={...(vault.deleted||{}),[editing.id]:Date.now()};try{await persist()}catch{toast('Could not save — storage full or blocked');return}
-  if(current&&current.id===editing.id)renderAnswer(null);$('#dEntry').close();renderList();toast('Deleted')};
-$('#fEntry').addEventListener('submit',async ev=>{
-  ev.preventDefault();
-  const service=$('#eService').value.trim(),keyName=$('#eKey').value.trim(),password=$('#ePw').value;
-  const aliases=[...new Set($('#eAliases').value.split(',').map(s=>s.trim()).filter(Boolean))];
-  if(!service||!keyName||!password){$('#eErr').textContent='Account, voice key and password are required.';return}
-  if(!core(keyName).length){$('#eErr').textContent='Pick a voice key with a real word in it (e.g. “insta”, not “my”).';return}
-  const mine=[keyName,...aliases].map(norm);
-  for(const o of vault.entries){if(editing&&o.id===editing.id)continue;const theirs=[o.keyName,...(o.aliases||[])].map(norm);const c=mine.find(n=>theirs.includes(n));if(c){$('#eErr').textContent=`“${c}” is already the voice key for ${o.service}. Use a different one.`;return}}
-  const now=Date.now();
-  if(editing)Object.assign(editing,{service,keyName,aliases,username:$('#eUser').value.trim(),password,notes:$('#eNotes').value,updated:now});
-  else vault.entries.push({id:uid(),service,keyName,aliases,username:$('#eUser').value.trim(),password,notes:$('#eNotes').value,created:now,updated:now});
-  try{await persist()}catch{$('#eErr').textContent='Could not save — browser storage is full or blocked.';return}
-  $('#dEntry').close();renderList();if(current&&editing&&current.id===editing.id)renderAnswer(editing);
-  toast(`Saved. Say “${keyName}” to get it.`);setStatus('Tap and say a key name','');
-});
-
-/* ---------- answer + list actions ---------- */
-$('#answer').addEventListener('click',async ev=>{
-  const b=ev.target.closest('button');if(!b||!current)return;
-  const pick=b.dataset.pick;if(pick){const e=vault.entries.find(x=>x.id===pick);if(e){renderAnswer(e);if(prefs.auto)copy(e.password,`${e.service} password copied`)}return}
-  const act=b.dataset.act;
-  if(act==='close')renderAnswer(null);
-  if(act==='cpw')copy(current.password,`${current.service} password copied`);
-  if(act==='cuser')copy(current.username,'Username copied');
-  if(act==='edit')openEntry(current);
-  if(act==='speak')say(spell(current.password),true);
-  if(act==='reveal'){const v=$('#aPw');if(b.textContent==='Show'){v.textContent=current.password;b.textContent='Hide';clearTimeout(revealT);revealT=setTimeout(()=>{if($('#aPw')){$('#aPw').textContent='••••••••••••';b.textContent='Show'}},15000)}else{v.textContent='••••••••••••';b.textContent='Show'}}
-});
-$('#list').addEventListener('click',ev=>{
-  const li=ev.target.closest('.item');if(!li)return;const e=vault.entries.find(x=>x.id===li.dataset.id);if(!e)return;
-  const act=ev.target.closest('button')?.dataset.act;
-  if(act==='copy')copy(e.password,`${e.service} password copied`);
-  else if(act==='edit')openEntry(e);
-  else{renderAnswer(e);$('#answer').scrollIntoView({block:'nearest'})}
-});
-$('#try').addEventListener('click',ev=>{const c=ev.target.closest('[data-say]');if(c){viaVoice=false;resetConvo();$('#heard').textContent='“'+c.dataset.say+'”';handle(c.dataset.say)}});
-$('#search').addEventListener('input',renderList);
-$('#orb').onclick=listen;
-$('#bAdd').onclick=()=>openEntry(null);
-$('#bLock').onclick=()=>lock();
-$('#fCmd').addEventListener('submit',ev=>{ev.preventDefault();const v=$('#cmd').value.trim();if(!v)return;$('#heard').textContent='“'+v+'”';$('#cmd').value='';viaVoice=false;handle(v)});
-document.addEventListener('keydown',ev=>{
-  if(!vault||document.querySelector('dialog[open]'))return;
-  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
-  if(!typing&&(ev.key==='v'||ev.key==='V')&&!ev.metaKey&&!ev.ctrlKey){ev.preventDefault();listen()}
-  if(!typing&&ev.key==='/'){ev.preventDefault();$('#cmd').focus()}
-});
-
-/* ---------- lock / unlock ---------- */
-let lastAct=Date.now();
-/* the unlocked key survives reloads in this tab only (sessionStorage), and only until auto-lock */
-const SESS='vv.sess.v1';
-async function saveSess(){if(!key)return;try{const raw=b64(await crypto.subtle.exportKey('raw',key));sessionStorage.setItem(SESS,JSON.stringify({k:raw,salt:b64(salt),iter,last:Date.now()}))}catch{}}
-function touchSess(){try{const s=JSON.parse(sessionStorage.getItem(SESS));if(s){s.last=Date.now();sessionStorage.setItem(SESS,JSON.stringify(s))}}catch{}}
-function dropSess(){try{sessionStorage.removeItem(SESS)}catch{}}
-let lastTouch=0;
-['pointerdown','keydown','input'].forEach(t=>addEventListener(t,()=>{lastAct=Date.now();if(vault&&lastAct-lastTouch>15000){lastTouch=lastAct;touchSess()}},{passive:true}));
-setInterval(()=>{if(vault&&Date.now()-lastAct>prefs.lock*60000)lock(true)},10000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vault&&Date.now()-lastAct>prefs.lock*60000)lock(true)});
-function lock(auto){
-  try{rec&&rec.abort()}catch{}
-  for(const d of document.querySelectorAll('dialog[open]'))d.close();
-  key=null;vault=null;current=null;dropSess();
-  $('#list').innerHTML='';$('#answer').innerHTML='';$('#answer').classList.add('hidden');$('#heard').textContent='';
-  $('#uPw').value='';$('#uErr').textContent=auto?'Locked after inactivity.':'';
-  show('#scrUnlock');setTimeout(()=>$('#uPw').focus(),50);
-}
-function enterApp(checkRec=true){show('#scrApp');saveSess();syncNow();if(checkRec)setTimeout(ensureRecovery,600);setTimeout(renderLocalNote,0);setTimeout(checkScheduled,1500);renderList();renderAnswer(null);setStatus(SR?'Tap and say a key name':'Type a key name below','');lastAct=Date.now();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}}
-function failState(){try{return JSON.parse(lsGet(FAIL))||{n:0,until:0}}catch{return{n:0,until:0}}}
-function setFail(f){try{lsSet(FAIL,JSON.stringify(f))}catch{}}
-
-$('#fUnlock').addEventListener('submit',async ev=>{
-  ev.preventDefault();const f=failState();
-  if(Date.now()<f.until){$('#uErr').textContent=`Too many attempts. Try again in ${Math.ceil((f.until-Date.now())/1000)}s.`;return}
-  const pw=$('#uPw').value;$('#uBtn').disabled=true;$('#uBtn').textContent='Unlocking…';
-  try{
-    const r=await openBlob(JSON.parse(lsGet(STORE)),pw);
-    key=r.k;salt=r.s;iter=r.iter;vault=r.data;setFail({n:0,until:0});lsDel(NOTICE);
-    if(iter<ITER){const oldK=key,oldS=b64(salt);salt=crypto.getRandomValues(new Uint8Array(16));iter=ITER;key=await deriveKey(pw,salt,iter);await persist();await rewrapAfterKeyChange(oldK,oldS,key,b64(salt))}
-    $('#uPw').value='';enterApp();
-  }catch(err){
-    if(err.message==='password'){const n=f.n+1,until=n>=3?Date.now()+Math.min(300000,5000*2**(n-3)):0;setFail({n,until});$('#uErr').textContent='Wrong master password.'+(until?` Wait ${Math.round((until-Date.now())/1000)}s before trying again.`:'')}
-    else $('#uErr').textContent='Vault data is damaged. Restore from a backup in Settings after erasing, or contact support.';
-  }finally{$('#uBtn').disabled=false;$('#uBtn').textContent='Unlock'}
-});
-
-$('#sPw').addEventListener('input',()=>paintMeter($('#sMeter'),$('#sHint'),$('#sPw').value));
-$('#fSetup').addEventListener('submit',async ev=>{
-  ev.preventDefault();const a=$('#sPw').value,b=$('#sPw2').value;
-  if(a.length<10){$('#sErr').textContent='Use at least 10 characters.';return}
-  if(strength(a).s<2){$('#sErr').textContent='Too easy to guess. Add words, numbers or symbols.';return}
-  if(a!==b){$('#sErr').textContent='The two passwords don\u2019t match.';return}
-  $('#sBtn').disabled=true;$('#sBtn').textContent='Creating…';
-  try{salt=crypto.getRandomValues(new Uint8Array(16));iter=ITER;key=await deriveKey(a,salt,iter);vault={entries:[],created:Date.now()};await persist();$('#sPw').value=$('#sPw2').value='';recFirst=true;setRecLocal(null);enterApp();toast('Vault created. Add your first account.')}
-  catch{$('#sErr').textContent='Could not save — this browser is blocking storage (private mode?).'}
-  finally{$('#sBtn').disabled=false;$('#sBtn').textContent='Create vault'}
-});
-$('#sImport').addEventListener('change',async ev=>{
-  const f=ev.target.files[0];if(!f)return;
-  try{const txt=await f.text();const blob=JSON.parse(txt);if(blob.app!=='vocal-vault')throw 0;const rc=blob.recovery;delete blob.recovery;lsSet(STORE,JSON.stringify(blob));setRecLocal(rc&&rc.salt===blob.salt&&rc.wk&&rc.ver?{v:1,salt:rc.salt,wk:rc.wk,wr:null,ver:rc.ver,at:Date.now(),confirmed:true}:null);toast('Backup restored — unlock it with its master password');show('#scrUnlock')}
-  catch{$('#sErr').textContent='That file isn\u2019t a Vocal Vault backup.'}
-});
-
-
-/* ---------- account & sync ---------- */
-// Lock screen: say which account this device's vault belongs to, so it's clear which master password opens it.
-function renderUnlockWho(){let a=null;try{a=JSON.parse(lsGet('vv.account.v1'))}catch{}
-  $('#uWho').textContent=a&&a.email?`This vault is linked to ${a.email}. Use that account’s master password.`:'Only your master password is needed here. This vault isn’t linked to an email.';
-  $('#uForgotTxt').textContent=a&&a.email?`Nobody can reset it, not even us, because it’s the only key to your encrypted passwords. You can remove this vault from this device and start over. The copy in ${a.email} stays in your account, but you’ll still need its master password to open it.`:'Nobody can reset it, not even us, because it’s the only key to your encrypted passwords. You can remove this vault from this device and start over. The passwords in it will be lost unless you have a backup file.';
-  $('#uForgot').open=false;$('#uWipeConfirm').value=''}
-/* ---------- recovery code ----------
-   A random 160-bit code (32 characters). From it, HKDF derives two unrelated values:
-   - a wrapping key R: encrypts a copy of the vault key (wk). R itself is also kept encrypted with the vault key (wr),
-     so changing the master password can re-encrypt the copy without needing the code again.
-   - a proof value: the server stores only SHA-256 of it (ver), to check the code during recovery.
-   The server never sees the code, R or the vault key, so it still can't open anyone's vault. */
-const REC='vv.recovery.v1',REC_LATER='vv.reclater',B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const hexOf=u=>[...u].map(b=>b.toString(16).padStart(2,'0')).join('');
-function newCode(){const b=crypto.getRandomValues(new Uint8Array(20));let v=0,n=0,o='';for(const x of b){v=(v<<8)|x;n+=8;while(n>=5){o+=B32[(v>>>(n-5))&31];n-=5;v&=(1<<n)-1}}return o.match(/.{4}/g).join('-')}
-function codeBytes(code){const s=String(code||'').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1').replace(/U/g,'V');if(s.length!==32)return null;
-  let v=0,n=0;const o=[];for(const c of s){const i=B32.indexOf(c);if(i<0)return null;v=(v<<5)|i;n+=5;if(n>=8){o.push((v>>>(n-8))&255);n-=8;v&=(1<<n)-1}}return new Uint8Array(o)}
-async function recKeys(cb){const ikm=await crypto.subtle.importKey('raw',cb,'HKDF',false,['deriveBits']),s=te.encode('vocal-vault-recovery-v1');
-  const bits=info=>crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:s,info:te.encode(info)},ikm,256).then(b=>new Uint8Array(b));
-  const wRaw=await bits('wrap'),proof=hexOf(await bits('auth'));
-  return{wRaw,proof,ver:hexOf(new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(proof))))}}
-const aesFrom=(raw,extractable=false)=>crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},extractable,['encrypt','decrypt']);
-async function wrapBytes(k,bytes){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,bytes))}}
-async function unwrapBytes(k,w){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(w.iv)},k,unb64(w.ct)))}
-async function makeRec(k,saltB64){const code=newCode(),rk=await recKeys(codeBytes(code)),R=await aesFrom(rk.wRaw),rawK=new Uint8Array(await crypto.subtle.exportKey('raw',k));
-  return{code,rec:{v:1,salt:saltB64,wk:await wrapBytes(R,rawK),wr:await wrapBytes(k,rk.wRaw),ver:rk.ver,at:Date.now()}}}
-async function rewrapRec(r,oldK,newK,newSaltB64){const rawR=await unwrapBytes(oldK,r.wr),R=await aesFrom(rawR),rawK=new Uint8Array(await crypto.subtle.exportKey('raw',newK));
-  return{...r,salt:newSaltB64,wk:await wrapBytes(R,rawK),wr:await wrapBytes(newK,rawR),at:Date.now()}}
-const getRec=()=>{try{return JSON.parse(lsGet(REC))}catch{return null}};
-const setRecLocal=r=>r?lsSet(REC,JSON.stringify(r)):lsDel(REC);
-async function uploadRec(r){const a=getAccount();if(!a||!r||!r.wr)return true;
-  try{await VVSync.setRecovery(await freshAccount(),r);if(r.pending){r={...r};delete r.pending;setRecLocal(r)}return true}
-  catch{setRecLocal({...r,pending:true});return false}}
-async function saveRec(r){setRecLocal(r);await uploadRec(r)}
-// The vault key changed (new master password, or an older vault upgraded): keep the same recovery code working.
-async function rewrapAfterKeyChange(oldK,oldSaltB64,newK,newSaltB64){
-  try{let r=getRec();
-    if((!r||r.salt!==oldSaltB64)&&getAccount()){const s=await VVSync.getRecovery(await freshAccount()).catch(()=>null);if(s&&s.salt===oldSaltB64)r={v:1,salt:s.salt,wk:s.wk,wr:s.wr,ver:s.ver,at:Date.now(),confirmed:true}}
-    if(r&&r.salt===oldSaltB64&&r.wr)await saveRec(await rewrapRec(r,oldK,newK,newSaltB64));
-  }catch{}
-  setTimeout(ensureRecovery,300)}
-let kitCode='',kitRequired=false;
-function showKit(code,required){kitCode=code;kitRequired=!!required;$('#kitCode').textContent=code;$('#kitOk').checked=false;$('#kitDone').disabled=true;
-  $('#kitLater').classList.toggle('hidden',kitRequired);for(const d of document.querySelectorAll('dialog[open]'))if(d.id!=='dKit')d.close();$('#dKit').showModal()}
-async function createRecovery(required){if(!key)return;const{code,rec}=await makeRec(key,b64(salt));await saveRec({...rec,confirmed:false});showKit(code,required)}
-// After unlocking or linking an account: make sure a recovery code exists for the current vault key.
-let recChecking=false,recFirst=false;
-async function ensureRecovery(){if(!key||!vault||recChecking||$('#dKit').open)return;recChecking=true;
-  try{const cur=b64(salt);let r=getRec();
-    if(getAccount()){let s;try{s=await VVSync.getRecovery(await freshAccount())}catch{return}
-      if(s&&s.salt===cur){if(!r||r.ver!==s.ver||r.salt!==cur)setRecLocal(r={v:1,salt:s.salt,wk:s.wk,wr:s.wr,ver:s.ver,at:Date.parse(s.at)||Date.now(),confirmed:true});return}
-      if(r&&r.salt===cur&&r.wr){await uploadRec(r);if(r.confirmed!==false)return}}
-    else if(r&&r.salt===cur&&r.confirmed!==false)return;
-    if(!recFirst){try{if(sessionStorage.getItem(REC_LATER))return}catch{}}
-    await createRecovery(recFirst);
-  }finally{recChecking=false;recFirst=false}}
-function recoveryKitText(code){const a=getAccount(),d=new Date();
-  return['VOCAL VAULT RECOVERY KIT','',`Created: ${d.toLocaleString()}`,`Vault: ${a&&a.email?a.email:'the vault in this browser (no account)'}`,'','Recovery code:',code,'',
-  'If you forget your master password:','1. Open Vocal Vault ('+location.origin+'/app/).',a&&a.email?'2. On the lock screen, or under "I made an account with my email", choose "Forgot your master password?".':'2. On the lock screen, choose "Forgot your master password?".',
-  '3. Tap "Use my recovery code", enter the code above and choose a new master password.','','Your passwords stay intact, and you get a new code afterwards.',
-  'Keep this file private and separate from your master password. Creating a new code makes this one stop working.',a&&a.email?'':'\nWithout an account, this code only works in the browser where your vault is. Keep an encrypted backup too (Settings → Backup & restore).'].join('\n')}
-$('#kitOk').onchange=()=>{$('#kitDone').disabled=!$('#kitOk').checked};
-$('#kitCopy').onclick=async()=>{try{await navigator.clipboard.writeText(kitCode);toast('Recovery code copied. Paste it somewhere safe, then clear your clipboard.',5000)}catch{toast('Couldn’t copy. Select the code and copy it by hand.')}};
-$('#kitDl').onclick=()=>{const url=URL.createObjectURL(new Blob([recoveryKitText(kitCode)],{type:'text/plain'}));const a=document.createElement('a');a.href=url;a.download=`vocal-vault-recovery-kit-${new Date().toISOString().slice(0,10)}.txt`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#kitOk').focus()};
-$('#kitDone').onclick=()=>{const r=getRec();if(r){r.confirmed=true;setRecLocal(r)}kitCode='';$('#kitCode').textContent='';$('#dKit').close();renderRecStatus();toast('Recovery code saved. Keep it safe.')};
-$('#kitLater').onclick=()=>{try{sessionStorage.setItem(REC_LATER,'1')}catch{}kitCode='';$('#kitCode').textContent='';$('#dKit').close()};
-$('#dKit').addEventListener('cancel',e=>{if(kitRequired)e.preventDefault();else{try{sessionStorage.setItem(REC_LATER,'1')}catch{}}});
-function renderRecStatus(){const r=getRec(),ok=r&&key&&r.salt===b64(salt);
-  $('#recStatus').textContent=ok?`Set up on ${new Date(r.at).toLocaleDateString()}${r.confirmed===false?', but not confirmed as saved':''}. If you forget your master password, use it from the lock screen.`:'Not set up yet. Without a recovery code, a forgotten master password means losing this vault.';
-  $('#bRecNew').textContent=ok?'Create a new recovery code':'Create my recovery code';delete $('#bRecNew').dataset.armed}
-$('#bRecNew').onclick=async()=>{const b=$('#bRecNew'),r=getRec(),has=r&&key&&r.salt===b64(salt);
-  if(has&&!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap to confirm: old code stops working';return}
-  b.disabled=true;try{await createRecovery(true)}catch{toast('Couldn’t create a recovery code. Try again.')}finally{b.disabled=false;renderRecStatus()}};
-// ----- forgot master password: recover with the code -----
-let recCtx='lock';
-function openRecover(ctx){recCtx=ctx;const a=getAccount(),r=getRec();let stored=null;try{stored=JSON.parse(lsGet(STORE))}catch{}
-  const server=ctx==='setup'||!!(a&&a.email),localOk=!!(r&&stored&&r.salt===stored.salt);
-  $('#rEmailWrap').classList.toggle('hidden',!(ctx==='setup'));$('#rEmail').value=ctx==='setup'?$('#siEmail').value.trim():'';
-  for(const id of ['#rCode','#rPw','#rPw2'])$(id).value='';$('#rErr').textContent='';
-  const blocked=!server&&!localOk;$('#rIntro').textContent=blocked?'This vault doesn’t have a recovery code, so it can’t be recovered. You can remove it from this device and start over.':server&&a&&a.email&&ctx!=='setup'?`Enter the recovery code for ${a.email} and choose a new master password. Your saved passwords stay as they are, and other devices will need the new password.`:'Enter your recovery code and choose a new master password. Your saved passwords stay as they are.';
-  for(const id of ['#rCode','#rPw','#rPw2','#rBtn'])$(id).disabled=blocked;
-  $('#dRecover').showModal();setTimeout(()=>(ctx==='setup'&&!$('#rEmail').value?$('#rEmail'):$('#rCode')).focus(),50)}
-$('#uRecover').onclick=()=>openRecover('lock');
-$('#siForgot').onclick=()=>openRecover('setup');
-$('#bRecX').onclick=$('#bRecCancel').onclick=()=>{for(const id of ['#rPw','#rPw2','#rCode'])$(id).value='';$('#dRecover').close()};
-const RERR={recovery_failed:'That recovery code doesn’t match this account. Check it and try again.',conflict:'Your vault changed on another device just now. Try again.',offline:'No internet connection.',rate_limited:'Too many attempts. Wait a minute and try again.'};
-$('#fRecover').addEventListener('submit',async ev=>{ev.preventDefault();const err=$('#rErr'),btn=$('#rBtn');err.textContent='';
-  const cb=codeBytes($('#rCode').value),pw=$('#rPw').value,a=getAccount(),email=recCtx==='setup'?$('#rEmail').value.trim():(a&&a.email)||'';
-  if(recCtx==='setup'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Enter your account email.';return}
-  if(!cb){err.textContent='That doesn’t look like a recovery code. It has 32 letters and numbers, like XXXX-XXXX-….';return}
-  if(pw.length<10||strength(pw).s<2){err.textContent='Choose a stronger new master password (10+ characters, mix it up).';return}
-  if(pw!==$('#rPw2').value){err.textContent='The new passwords don’t match.';return}
-  btn.disabled=true;btn.textContent='Checking code…';
-  try{const rk=await recKeys(cb),R=await aesFrom(rk.wRaw);let stored=null;try{stored=JSON.parse(lsGet(STORE))}catch{}
-    if(email){ // account vault: the server checks the code and stores the result in one step
-      const b=await VVSync.recoverBegin(email,rk.proof);let K;
-      try{K=await aesFrom(await unwrapBytes(R,b.wk),true)}catch{throw Object.assign(new Error(),{code:'recovery_failed'})}
-      let data=null;if(b.blob&&b.blob.salt===b.salt)data=await VV.openWithKey(b.blob,K);
-      if(stored&&stored.salt===b.salt){const ld=await VV.openWithKey(stored,K).catch(()=>null);if(ld)data=data?VVSync.merge(ld,data):ld}
-      if(!data)throw Object.assign(new Error(),{code:'stale'});
-      btn.textContent='Saving…';const ns=crypto.getRandomValues(new Uint8Array(16)),nk=await deriveKey(pw,ns,ITER),blob=await sealWith(nk,ns,ITER,data),{code,rec}=await makeRec(nk,b64(ns));
-      const authHash=await VVSync.authHash(pw,email);
-      await VVSync.recoverFinish({email,proof:rk.proof,auth_hash:authHash,blob,expected:b.blob?b.version:-1,rec:{salt:rec.salt,wk:rec.wk,wr:rec.wr,ver:rec.ver}});
-      wipeGen++;lsSet(STORE,JSON.stringify(blob));setRecLocal({...rec,confirmed:false});key=nk;salt=ns;iter=ITER;vault=data;setFail({n:0,until:0});lsDel(NOTICE);
-      try{const r=await VVSync.connect({email,masterPw:pw,create:false,local:{key,salt,iter,data:vault}});key=r.key;salt=r.salt;iter=r.iter;vault=r.data;lsSet(STORE,JSON.stringify(r.blob));setAccount(r.session);setOwner(r.session);lsDel(SYNCST)}catch{setAccount(null)}
-      $('#dRecover').close();enterApp(false);showKit(code,true);toast('New master password set. Sign in with it on your other devices.',7000);
-    }else{ // vault in this browser only
-      const r=getRec();if(!r||!stored||r.salt!==stored.salt)throw Object.assign(new Error(),{code:'stale'});
-      if(rk.ver!==r.ver)throw Object.assign(new Error(),{code:'recovery_failed'});
-      const K=await aesFrom(await unwrapBytes(R,r.wk),true),data=await VV.openWithKey(stored,K);
-      btn.textContent='Saving…';const ns=crypto.getRandomValues(new Uint8Array(16)),nk=await deriveKey(pw,ns,ITER);
-      key=nk;salt=ns;iter=ITER;vault=data;await persist();const{code,rec}=await makeRec(nk,b64(ns));setRecLocal({...rec,confirmed:false});setFail({n:0,until:0});
-      $('#dRecover').close();enterApp(false);showKit(code,true);toast('New master password set.',5000);
-    }
-    for(const id of ['#rPw','#rPw2','#rCode'])$(id).value='';
-  }catch(e){err.textContent=e.code==='stale'?'This recovery code is from before your master password was last changed, so it can’t open the vault now.':RERR[e.code]||errMsg(e)}
-  finally{btn.disabled=false;btn.textContent='Set new master password'}});
-const BACKUP_AT='vv.backup.at',NOTE_LATER='vv.localnote.later';
-// Vaults with no account live only in this browser: remind (at most weekly) to keep a backup or link an account.
-function renderLocalNote(){const n=$('#localNote');if(!n)return;const wk=7*864e5,now=Date.now();
-  const show=!!vault&&!getAccount()&&(vault.entries||[]).length>0&&now-(+lsGet(BACKUP_AT)||0)>wk&&now-(+lsGet(NOTE_LATER)||0)>wk;n.classList.toggle('hidden',!show)}
-const ACCOUNT='vv.account.v1',SYNCST='vv.syncstate.v1',NOTICE='vv.notice.v1',OWNER='vv.owner.v1',FLASH='vv.flash';
-let wipeGen=0; // bumped when this device is wiped, so a sync that was already running can't write old data back
-// Removes every trace of the vault and account from this device, then reloads into a clean start screen.
-async function wipeDevice(msg,{signOut=true}={}){
-  wipeGen++;const a=getAccount();
-  for(const k of [STORE,FAIL,ACCOUNT,SYNCST,NOTICE,OWNER,REC])lsDel(k);
-  dropSess();key=null;vault=null;current=null;
-  try{if(msg)sessionStorage.setItem(FLASH,msg)}catch{}
-  if(signOut&&a)await Promise.race([VVSync.signOut(a),new Promise(r=>setTimeout(r,1500))]);
-  location.reload();
-}
-// The server says this account doesn't exist any more (deleted, maybe on another device): unlink it, keep local passwords.
-// The saved sign-in no longer works (expired or revoked): unlink it so they can sign in again; keep local passwords.
-function signInEnded(){setAccount(null);lsDel(SYNCST);renderAccount();toast('Your sign-in ended, so you’re signed out. Sign in again to sync. Your passwords on this device are still here.',6000)}
-function accountGone(){setAccount(null);lsDel(OWNER);lsDel(SYNCST);renderAccount();toast('That account no longer exists, so you’re signed out. Your passwords on this device are still here.',6000)}
-// Another tab signed out, deleted or erased: reload so this tab doesn't keep showing or saving old data.
-addEventListener('storage',e=>{if(e.storageArea!==localStorage)return;if(e.key===null||((e.key===STORE||e.key===ACCOUNT)&&e.newValue===null&&e.oldValue!==null))location.reload()}); // OWNER: id of the account this device's vault belongs to
-const getAccount=()=>{try{return JSON.parse(lsGet(ACCOUNT))}catch{return null}};
-const setAccount=a=>a?lsSet(ACCOUNT,JSON.stringify(a)):lsDel(ACCOUNT);
-const setOwner=s=>{const u=s&&VVSync.uidOf(s);if(u)lsSet(OWNER,u)};
-{const a=getAccount();if(a&&!lsGet(OWNER))setOwner(a)} // devices linked before this version
-const ERRS={bad_login:'Wrong email or master password.',offline:'No internet connection.',rate_limited:'Too many attempts. Wait a minute and try again.',password:'That master password doesn’t open this account’s vault.',exists:'An account with this email already exists — use Sign in.',account_gone:'That account no longer exists.',expired:'Your session ended. Sign out and sign in again.',subscription_active:'Cancel your subscription first (Manage subscription), then delete your account.',billing_permission:'Couldn’t end your subscription, so nothing was deleted. Try again later or email vk@vishallkumar.com.',paddle_error:'Couldn’t reach billing to end your subscription, so nothing was deleted. Try again in a minute.',billing_not_configured:'Billing isn’t available right now, so nothing was deleted. Try again later.',delete_failed:'Your subscription has ended, but the account couldn’t be deleted. Tap Delete again to finish.',other_account:'This device’s vault belongs to a different account. Sign in with that account, or erase this vault first (Settings → Erase vault).',exists_other_pw:'This email already has an account with a different master password. Sign in with that account instead, or use another email.'};
-const errMsg=e=>ERRS[e&&(e.code||e.message)]||(e&&e.message)||'Something went wrong.';
-async function freshAccount(){const a=getAccount();if(!a)return null;const f=await VVSync.fresh(a);if(f!==a)setAccount(f);return f}
-let syncT=null,syncing=null;
-function scheduleSync(){clearTimeout(syncT);syncT=setTimeout(syncNow,1200)}
-async function syncNow(){
-  if(!getAccount()||!key||!vault)return null;
-  if(syncing)return syncing;
-  syncing=(async()=>{
-    const g=wipeGen;
-    const ctx={session:getAccount(),key,salt,iter,data:vault,
-      saveLocal:async(blob,data)=>{if(g!==wipeGen)return;lsSet(STORE,JSON.stringify(blob));vault=data},
-      saveSession:s=>{if(g===wipeGen&&getAccount())setAccount(s)}};
-    try{
-      const r=await VVSync.syncOnce(ctx);
-      if(g!==wipeGen)return{error:'wiped'};
-      if(r.pwChanged){lsSet(STORE,JSON.stringify(r.remoteBlob));lsSet(NOTICE,'pwchanged');lock();$('#uErr').textContent='Your master password was changed on another device. Enter the new one.';return r}
-      if(r.changed&&vault){renderList();if(current){const c=vault.entries.find(x=>x.id===current.id);renderAnswer(c||null)}}
-      lsSet(SYNCST,JSON.stringify({at:Date.now(),ok:!r.planRequired,planRequired:!!r.planRequired}));
-      {const rr=getRec();if(rr&&rr.pending&&rr.salt===b64(salt))uploadRec(rr)}
-      return r;
-    }catch(e){
-      if(g!==wipeGen)return{error:'wiped'};
-      if(e.code==='account_gone'){accountGone();return{error:e.code}}
-      if(e.code==='signed_out')setAccount(null);
-      lsSet(SYNCST,JSON.stringify({at:Date.now(),ok:false,error:e.code,msg:e.message}));
-      return{error:e.code,msg:e.message};
-    }finally{syncing=null;if($('#dSet').open)renderAccount()}
-  })();
-  return syncing;
-}
-setInterval(()=>{if(vault&&!document.hidden)syncNow()},300000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vault)syncNow()});
-const ago=t=>{const s=Math.round((Date.now()-t)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':new Date(t).toLocaleDateString()};
-async function renderAccount(){
-  const acc=getAccount();renderLocalNote();$('#acctOut').classList.toggle('hidden',!!acc);$('#acctIn').classList.toggle('hidden',!acc);
-  if(!acc)return;
-  $('#aWho').textContent=acc.email;
-  let st={};try{st=JSON.parse(lsGet(SYNCST))||{}}catch{}
-  $('#aSync').textContent=!st.at?'Not synced yet.':st.ok?`Synced ${ago(st.at)}.`:st.planRequired?'Sync paused: your free trial has ended. Your passwords stay on this device.':`Last sync failed (${ago(st.at)}): ${errMsg(st)}`;
-  try{const st0=await VVSync.status(await freshAccount());if(st0===null){accountGone();return}const pl=VVSync.describePlan(st0);$('#aPlan').textContent=pl.label;const del=st0.delete_after?new Date(st0.delete_after):null;$('#bUpgrade').classList.toggle('hidden',!pl.upgrade||!!del);$('#bManage').classList.toggle('hidden',!pl.manage);$('#aDel').classList.toggle('hidden',!del);$('#bDelAcct').classList.toggle('hidden',!!del);if(del)$('#aDelTxt').textContent=`This account will be deleted on ${fmtDay(del)}. Cancel to keep it.`}catch(e){if(e.code==='account_gone'){accountGone();return}if(e.code==='signed_out'||e.code==='expired'){signInEnded();return}$('#aPlan').textContent=e.code==='offline'?'Offline':''}
-}
-async function connectAccount(create){
-  const email=$('#aEmail').value.trim(),pw=$('#acctPw').value,err=$('#aErr');err.textContent='';
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Enter a valid email.';return}
-  if(!pw){err.textContent='Enter your master password.';return}
-  // No owner check for a brand-new account: the master-password check below already proves this vault is theirs.
-  let samePw=true;try{await openBlob(JSON.parse(lsGet(STORE)),pw)}catch{samePw=false}
-  if(create&&!samePw){err.textContent='That isn’t this vault’s master password. Your account must use the same one.';return}
-  // Signing in on a device that already has its own passwords: only merge them if they're yours (same master password).
-  const hasLocal=!!(vault&&vault.entries&&vault.entries.length);
-  if(!create&&hasLocal&&!samePw&&!lsGet(OWNER)){err.textContent=`This device already has ${vault.entries.length} saved password${vault.entries.length===1?'':'s'} under a different master password, so they can’t go into that account. Download a backup, then Erase vault, and sign in again.`;return}
-  const btn=create?$('#bCreate'):$('#bSignIn'),label=btn.textContent;$('#bCreate').disabled=$('#bSignIn').disabled=true;btn.textContent='Working…';
-  try{
-    const r=await VVSync.connect({email,masterPw:pw,create,local:{key,salt,iter,data:vault},owner:lsGet(OWNER)});
-    key=r.key;salt=r.salt;iter=r.iter;vault=r.data;lsSet(STORE,JSON.stringify(r.blob));setAccount(r.session);setOwner(r.session);lsDel(SYNCST);saveSess();
-    $('#acctPw').value='';renderList();toast(r.created?'Account created — your 14-day Pro trial has started':samePw?'Signed in — vault synced':'Signed in. This device now opens with that account’s master password.',6000);
-    await syncNow();renderAccount();checkScheduled();ensureRecovery();
-  }catch(e){err.textContent=errMsg(e)}
-  finally{$('#bCreate').disabled=$('#bSignIn').disabled=false;btn.textContent=label}
-}
-$('#bCreate').onclick=()=>connectAccount(true);
-$('#bUpgrade').onclick=async()=>{try{location.href=VVSync.upgradeUrl(await freshAccount(),'yearly')}catch(e){toast(errMsg(e))}};
-$('#bManage').onclick=async()=>{const b=$('#bManage');b.disabled=true;b.textContent='Opening\u2026';
-  try{location.href=await VVSync.portalUrl(await freshAccount())}
-  catch(e){toast(e.code==='no_subscription'?'No subscription found yet. It can take a minute after paying.':e.code==='billing_not_configured'?'Billing isn\u2019t switched on yet.':errMsg(e))}
-  finally{b.disabled=false;b.textContent='Manage subscription'}};
-$('#bSignIn').onclick=()=>connectAccount(false);
-$('#bSyncNow').onclick=async()=>{$('#aSync').textContent='Syncing…';const r=await syncNow();if(r&&r.error)toast(errMsg(r));renderAccount()};
-const SO_LABEL='Sign out';
-function resetSignOut(){const b=$('#bSignOut');delete b.dataset.armed;b.disabled=false;b.textContent=SO_LABEL}
-$('#dSet').addEventListener('close',resetSignOut);
-$('#dSet').addEventListener('close',()=>{const b=$('#bDelAcct');if(!b.disabled){delete b.dataset.armed;b.textContent='Delete account and cloud copy'}});
-// Signing out removes this account's vault from the device (it stays in the cloud), so the next person or account starts clean.
-$('#bSignOut').onclick=async()=>{const b=$('#bSignOut');
-  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap to confirm';toast('Signing out removes your passwords from this device. They stay in your account, so signing in brings them back.',6000);return}
-  if(b.dataset.armed==='1'){b.disabled=true;b.textContent='Saving to cloud…';const r=await syncNow();b.disabled=false;
-    if(!r||r.error||r.planRequired){b.dataset.armed='2';b.textContent='Sign out anyway';
-      toast(r&&r.planRequired?'Sync is paused, so recent changes aren’t in the cloud. Download a backup first if you need them.':'Couldn’t save to the cloud. Download a backup first if you need recent changes.',6000);return}}
-  b.disabled=true;b.textContent='Signing out…';await wipeDevice('Signed out. The vault was removed from this device; sign in to get it back.')};
-const LIVE_SUB=['active','trialing','past_due','paused'];
-const fmtDay=d=>d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-let delStatus=null;
-$('#bDelAcct').onclick=async()=>{const b=$('#bDelAcct');b.disabled=true;
-  try{delStatus=await VVSync.status(await freshAccount())}
-  catch(e){b.disabled=false;if(e.code==='account_gone'){accountGone();return}if(e.code==='signed_out'||e.code==='expired'){signInEnded();return}toast(errMsg(e),6000);return}
-  b.disabled=false;
-  if(delStatus===null){accountGone();return}
-  if(delStatus.delete_after){renderAccount();return}
-  const live=delStatus.has_subscription&&LIVE_SUB.includes(delStatus.subscription_status);
-  $('#delWhen').textContent=fmtDay(new Date(Date.now()+7*864e5));$('#delPlan').classList.toggle('hidden',!live);
-  $('#delConfirm').value='';$('#delPw').value='';$('#delErr').textContent='';$('#bDelGo').disabled=false;$('#bDelGo').textContent='Delete account';
-  $('#dDel').showModal();setTimeout(()=>$('#delConfirm').focus(),50)};
-const closeDel=()=>{$('#delPw').value='';$('#dDel').close()};
-$('#bDelX').onclick=closeDel;$('#bDelCancel').onclick=closeDel;
-$('#bDelBackup').onclick=()=>$('#bExport').click();
-$('#lnBackup').onclick=()=>$('#bExport').click();
-$('#lnAccount').onclick=()=>{$('#bSettings').click();setTimeout(()=>$('#aEmail').focus(),80)};
-$('#lnLater').onclick=()=>{lsSet(NOTE_LATER,String(Date.now()));renderLocalNote()};
-$('#fDel').addEventListener('submit',async ev=>{ev.preventDefault();const err=$('#delErr'),go=$('#bDelGo');err.textContent='';
-  if($('#delConfirm').value.trim().toUpperCase()!=='DELETE'){err.textContent='Type DELETE in the first box.';$('#delConfirm').focus();return}
-  const pw=$('#delPw').value;if(!pw){err.textContent='Enter your master password.';$('#delPw').focus();return}
-  go.disabled=true;go.textContent='Checking…';
-  try{await openBlob(JSON.parse(lsGet(STORE)),pw)}catch{go.disabled=false;go.textContent='Delete account';err.textContent='That master password is wrong.';$('#delPw').focus();return}
-  go.textContent='Scheduling…';
-  try{const r=await VVSync.scheduleDelete(await freshAccount());closeDel();
-    toast(`Your account will be deleted on ${fmtDay(new Date(r.delete_after))}.${r.renewal_stopped?' Your plan won’t renew.':''} You can cancel until then in Settings.`,8000);renderAccount()}
-  catch(e){go.disabled=false;go.textContent='Delete account';
-    if(e.code==='account_gone'){closeDel();await wipeDevice('That account was already deleted. Its passwords were removed from this device.',{signOut:false});return}
-    if(e.code==='signed_out'||e.code==='expired'){closeDel();signInEnded();return}
-    err.textContent=errMsg(e)}});
-$('#bCancelDel').onclick=async()=>{const b=$('#bCancelDel');b.disabled=true;b.textContent='Cancelling…';
-  try{const r=await VVSync.cancelDelete(await freshAccount());
-    toast(r.renewal===false?'Deletion cancelled. Your plan is still set to end, so turn renewal back on in Manage subscription.':'Deletion cancelled. Your account and cloud copy are safe.',7000)}
-  catch(e){if(e.code==='account_gone'){accountGone();return}if(e.code==='signed_out'||e.code==='expired'){signInEnded();return}toast(errMsg(e),6000)}
-  finally{b.disabled=false;b.textContent='Cancel deletion'}
-  renderAccount()};
-// After unlocking or signing in, say once per session if this account is scheduled for deletion.
-async function checkScheduled(){if(!getAccount())return;try{if(sessionStorage.getItem('vv.delnote'))return}catch{}
-  try{const s=await VVSync.status(await freshAccount());if(s&&s.delete_after){try{sessionStorage.setItem('vv.delnote','1')}catch{}toast(`This account will be deleted on ${fmtDay(new Date(s.delete_after))}. Open Settings to cancel.`,8000)}}catch{}}
-$('#fSetupIn').addEventListener('submit',async ev=>{
-  ev.preventDefault();$('#siErr').textContent='';$('#siBtn').disabled=true;$('#siBtn').textContent='Signing in…';
-  try{
-    const r=await VVSync.connect({email:$('#siEmail').value.trim(),masterPw:$('#siPw').value,create:false,local:null});
-    key=r.key;salt=r.salt;iter=r.iter;vault=r.data;lsSet(STORE,JSON.stringify(r.blob));setAccount(r.session);setOwner(r.session);$('#siPw').value='';
-    enterApp();toast(`Signed in — ${vault.entries.length} account${vault.entries.length===1?'':'s'} downloaded`);
-  }catch(e){$('#siErr').textContent=errMsg(e)}
-  finally{$('#siBtn').disabled=false;$('#siBtn').textContent='Sign in and download my vault'}
-});
-
-$('#setupSignIn').addEventListener('toggle',()=>{
-  const on=$('#setupSignIn').open;
-  for(const id of ['#fSetup','#setupIntro','#setupRestore'])$(id).classList.toggle('hidden',on);
-  $('#siSummary').textContent=on?'\u2190 Create a new vault instead':'I made an account with my email \u2014 sign in';
-  if(on)setTimeout(()=>$('#siEmail').focus(),50);
-});
-function micHelp(){
-  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),android=/Android/.test(ua),app=matchMedia('(display-mode: standalone)').matches;
-  if(ios)return 'Microphone blocked. Open iPhone Settings \u2192 Safari \u2192 Microphone \u2192 Allow, then reopen this page.';
-  if(android&&app)return 'Microphone blocked. Long-press the Vocal Vault icon \u2192 App info \u2192 Permissions \u2192 Microphone \u2192 Allow.';
-  if(android)return 'Microphone blocked. Tap the icon left of the address bar \u2192 Permissions \u2192 Microphone \u2192 Allow, then reload.';
-  return 'Microphone blocked. Click the icon left of the address bar \u2192 Microphone \u2192 Allow, then reload.';
-}
-
-/* ---------- settings ---------- */
-$('#bSettings').onclick=()=>{$('#pLang').value=prefs.lang;if(!$('#pLang').value)$('#pLang').value='en-US';$('#pLock').value=String(prefs.lock);$('#pSpeak').checked=prefs.speak;$('#pRead').checked=prefs.read;$('#pAuto').checked=prefs.auto;for(const id of ['#cErr','#iErr','#aErr'])$(id).textContent='';renderAccount();renderRecStatus();$('#dSet').showModal()};
-$('#bSetClose').onclick=()=>$('#dSet').close();
-$('#bSetX').onclick=()=>$('#dSet').close();
-// click outside a dialog closes it; the account editor keeps unsaved changes safe
-let entrySnap='';
-const entryState=()=>[...document.querySelectorAll('#fEntry input,#fEntry textarea')].map(i=>i.value).join('\u0000');
-const entryDirty=()=>$('#dEntry').open&&entryState()!==entrySnap;
-function nudge(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');$('#eErr').textContent='You have unsaved changes. Save them, or press Cancel to discard.'}
-for(const d of document.querySelectorAll('dialog')){
-  d.addEventListener('click',e=>{
-    if(e.target!==d)return;
-    const r=d.getBoundingClientRect();
-    if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;
-    if(d.id==='dEntry'&&entryDirty())return nudge(d);
-    d.close();
-  });
-  d.addEventListener('cancel',e=>{if(d.id==='dEntry'&&entryDirty()){e.preventDefault();nudge(d)}});
-}
-$('#pLang').onchange=e=>{prefs.lang=e.target.value;savePrefs()};
-$('#pLock').onchange=e=>{prefs.lock=+e.target.value;savePrefs()};
-$('#pSpeak').onchange=e=>{prefs.speak=e.target.checked;savePrefs()};
-$('#pRead').onchange=e=>{prefs.read=e.target.checked;savePrefs()};
-$('#pAuto').onchange=e=>{prefs.auto=e.target.checked;savePrefs()};
-$('#fChange').addEventListener('submit',async ev=>{
-  ev.preventDefault();const o=$('#cOld').value,n=$('#cNew').value,n2=$('#cNew2').value;
-  if(n.length<10||strength(n).s<2){$('#cErr').textContent='New password is too weak (10+ characters, mix it up).';return}
-  if(n!==n2){$('#cErr').textContent='New passwords don\u2019t match.';return}
-  try{await openBlob(JSON.parse(lsGet(STORE)),o)}catch{$('#cErr').textContent='Current master password is wrong.';return}
-  const acc=getAccount(),nsalt=crypto.getRandomValues(new Uint8Array(16)),nkey=await deriveKey(n,nsalt,ITER);
-  if(acc){
-    try{
-      const sess=await freshAccount(),remote=await VVSync.getVault(sess);let data=vault,expected=0;
-      if(remote){data=VVSync.merge(vault,await VV.openWithKey(remote.blob,key));expected=remote.version}
-      const blob=await sealWith(nkey,nsalt,ITER,data),v=await VVSync.saveVault(sess,blob,expected);
-      try{await VVSync.setPassword(sess,await VVSync.authHash(n,acc.email))}catch(e){if(remote)await VVSync.saveVault(sess,remote.blob,v).catch(()=>{});throw e}
-      vault=data;
-    }catch(e){$('#cErr').textContent=e.code==='plan_required'?'Sync is paused, so the password can\u2019t be changed on your account. Sign out first, or upgrade.':errMsg(e);return}
-  }
-  const oldK=key,oldS=b64(salt);salt=nsalt;iter=ITER;key=nkey;await persist();await rewrapAfterKeyChange(oldK,oldS,nkey,b64(nsalt));
-  for(const id of ['#cOld','#cNew','#cNew2'])$(id).value='';$('#cErr').textContent='';toast(acc?'Master password changed on all devices':'Master password changed. Download a fresh backup.');
-});
-$('#bExport').onclick=()=>{let data=lsGet(STORE);if(!data)return;try{const o=JSON.parse(data),r=getRec();if(r&&r.salt===o.salt){o.recovery={salt:r.salt,wk:r.wk,ver:r.ver};data=JSON.stringify(o)}}catch{}const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`vocal-vault-backup-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);lsSet(BACKUP_AT,String(Date.now()));renderLocalNote();toast('Backup downloaded')};
-$('#bImport').onclick=async()=>{
-  const f=$('#iFile').files[0];if(!f){$('#iErr').textContent='Choose a backup file first.';return}
-  $('#bImport').disabled=true;
-  try{const r=await openBlob(JSON.parse(await f.text()),$('#iPw').value);let added=0,updated=0;
-    for(const e of r.data.entries){const mine=vault.entries.find(x=>x.id===e.id);if(!mine){vault.entries.push(e);added++}else if((e.updated||0)>(mine.updated||0)){Object.assign(mine,e);updated++}}
-    await persist();renderList();$('#iErr').textContent='';$('#iPw').value='';$('#iFile').value='';toast(`Merged: ${added} added, ${updated} updated`);
-  }catch(err){$('#iErr').textContent=err.message==='password'?'Wrong password for that backup.':'That file isn\u2019t a valid Vocal Vault backup.'}
-  finally{$('#bImport').disabled=false}
-};
-$('#uWipe').onclick=async()=>{if($('#uWipeConfirm').value.trim().toUpperCase()!=='ERASE'){toast('Type ERASE in the box, then tap Remove vault.');$('#uWipeConfirm').focus();return}$('#uWipe').disabled=true;await wipeDevice('The vault was removed from this device. You can create a new one or sign in.')};
-$('#bWipe').onclick=async()=>{if($('#wConfirm').value.trim().toUpperCase()!=='ERASE'){toast('Type ERASE in the box, then tap Erase.');$('#wConfirm').focus();return}$('#bWipe').disabled=true;await wipeDevice('Vault erased. Nothing is left on this device.')};
-
-/* ---------- install (PWA) ---------- */
-let installEvt=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#bInstall').classList.remove('hidden')});
-addEventListener('appinstalled',()=>{installEvt=null;$('#bInstall').classList.add('hidden');toast('Installed — open Vocal Vault from your home screen')});
-$('#bInstall').onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch{}installEvt=null;$('#bInstall').classList.add('hidden')};
-if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-
-/* ---------- boot ---------- */
-(function boot(){
-  let ok=!!(window.isSecureContext&&crypto&&crypto.subtle);
-  try{localStorage.setItem('vv.t','1');localStorage.removeItem('vv.t')}catch{ok=false}
-  if(!ok){show('#scrUnsupported');return}
-  try{const f=sessionStorage.getItem(FLASH);if(f){sessionStorage.removeItem(FLASH);setTimeout(()=>toast(f,6000),300)}}catch{}
-  if(lsGet(STORE)){
-    // still within the auto-lock window in this tab? reopen without asking for the password
-    let s=null;try{s=JSON.parse(sessionStorage.getItem(SESS))}catch{}
-    if(s&&Date.now()-s.last<prefs.lock*60000){
-      (async()=>{try{key=await crypto.subtle.importKey('raw',unb64(s.k),{name:'AES-GCM'},true,['encrypt','decrypt']);salt=unb64(s.salt);iter=s.iter;
-        vault=(await VV.openWithKey(JSON.parse(lsGet(STORE)),key));lastAct=Date.now();enterApp()}catch{dropSess();key=null;vault=null;show('#scrUnlock')}})();
-      return;
-    }
-    dropSess();show('#scrUnlock');if(lsGet(NOTICE)==='pwchanged')$('#uErr').textContent='Your master password was changed on another device. Enter the new one.'}else show('#scrSetup');
-  setTimeout(()=>{const v=document.querySelector('section:not(.hidden) input');v&&v.focus()},50);
-})();
-}
-</script>
+<script type="module" src="/src/main.ts"></script>
 </body>
 </html>

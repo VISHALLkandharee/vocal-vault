@@ -1,0 +1,13 @@
+dist/
+dist-extension/
+site/
+app/index.html
+app/src/app.css
+app/public/
+app/src/elements.ts
+extension/public/
+extension/src/*-elements.ts
+supabase/
+tests/legacy/
+tests/fixtures/
+package-lock.json

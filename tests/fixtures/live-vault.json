@@ -1,0 +1,102 @@
+{
+  "password": "My old master pässword 1",
+  "email": "Someone@Example.com",
+  "authHash": "b2ce3c228d9f961f72af7dad6af6ecfb75c078c696b9f3950644e9aedfddcb60",
+  "blob": {
+    "app": "vocal-vault",
+    "v": 1,
+    "kdf": "PBKDF2-SHA256",
+    "iter": 600000,
+    "salt": "0nmkw4EGu+c0vEnVyOAK9g==",
+    "iv": "6Pr4EKmw1HDgvba4",
+    "ct": "dxdwvjiCl9+LqCl5vRGXvIGZpSvaWOG/FTRClXVCzqAT+YuBDtKq6F40DSE88Ec+LE4lD/EPQyzOJWygRpGZM8gyzFw0/wGh+MKqg0MYp25fhw6ZCNZdJID4GbBntW87dz1nUCP6PuBcPUIy6204wKS37FlNNYqEWEujE3pAUwYVjyo9Q4J2yBoqOfcUOcmWPG/vF9Q1+xVphfMT2rpGh6XYaO6bxLqjdsVBpT1CgpUN1FDlKBzyF5Sb3b0ubC1QGgfuFxbjC0a5zIF2Dee65Mae+nmVHmJtHwcZXCZAwgDBg0HxD80iS3pA0SdUWYO+9sOqwIRdWmS+I+o7IuJF7eouv7lg8JdO9U8iGfTmqMuiqbf1L4XxIQL5A9yw5b0GjrcUO37FpCi65Uh6XwFjjBNpvSucIrWaEp4J8vgCuq/xY0hj5bOWxY8pDPqcYYtAsoTI9Xb69zISLRYLMBEPn/Nhp7DwGX84Q26wb5z1m+8DoM1vXIw4/YlgeAZGlI1v5T492rn+9Vj4u0qmBMiH9En2FCEJxPQWof2lyrJHWM7TxI4lu5iho3s8boJZxufcIib62SRstsdOGk1oaqjh/PlbI+krHll/s/DLJr6grJKxIgSmp/pUaTL4f63y1YtaFQI81TzY/dkkBg8p3UpyA9RCUjnxjaLTTm7ptq7enX6G37vRa6y3cuK6fdR6jQjYyH8KEEdgZYUX/g3zEYpMz67Xqj5O+9QKImXfJCSCi1vNU5dE89QyJB2/28pH2EfUhjCxfEpBfhdLPbpkdz6mMhEB6RovCxNHLI3+GzT+c6ZZF5oHQ56P9eDHcZeoI6OtDcOjC3bhjqftE6swQiE9QRQ9bN2ACX6JefCUtjLjcirZKraU6GYLFlWxSc75SVKYQ+Mrw5X0DrJskOiM+vVsi35niGFchc4cErHLzOU7tf5MejfPHZRJeRg1sP+ksKsoMQryff2Br41NZ38zhVOE+uzPx+svvubr3qPc+ifeeB0WnB6l3PVycd75IWqHE6Rq236drF/4H/mQuB2GvThE10h3OW+qnbDDLFfvlQ0BrZZn/eQg9dL2ptb8Z9MXZMMszl37xhMbzcioc5PZmnWkzUdBS7agLU8zwyO00vKpmvgd1B+jPJLcUNVrCeFY1lFIxYhHjS/TCsg5zgSSp1PIhqnfpXhNuQNtbdp0qpFiEr+3LM5bICQZQbNnwoxtQXBTkzu4K10GVNGh4CvIloXvZ49duQME9cQYIN9DjuyTPJtysRcz3wRtzZVH88ozdQsKx8UEnhmxcIrmJKKuOPQUzhmDjcI5LHcO1UTN2PvZFuKnFgWjMXqbuqLw2YEhoGaB209KbykJKV8aWQSXo05SVuQAuuMMD+LBdv0seTBtRBjfP0P3Tr70FQGISv19SCDN1fMg5jGD3haZ7H59vXGoK6RQfEqGobc6ANXN+3J7ab5iL2vUQDBGLbRFt0qEEJ8SzxTxMPaeZCpbZO3P2EoEaZy+rBcGY8mJBjrvpP6yowGRVQVSpsWUbYCG0SwX1fikyWvT2EKIr19g2C+efR8="
+  },
+  "data": {
+    "entries": [
+      {
+        "id": "instagram",
+        "keyName": "insta",
+        "aliases": [
+          "gram",
+          "my photos"
+        ],
+        "username": "me@example.com",
+        "password": "pw-Instagram",
+        "notes": "",
+        "created": 1796000000000,
+        "updated": 1796000000000,
+        "service": "Instagram",
+        "sites": [
+          "instagram.com"
+        ]
+      },
+      {
+        "id": "gmail",
+        "keyName": "gmail work",
+        "aliases": [],
+        "username": "me@example.com",
+        "password": "pä$$ \"wörd\" 密码 🔐",
+        "notes": "line 1\nline 2 <b>&amp;</b>",
+        "created": 1796000000000,
+        "updated": 1796000000000,
+        "service": "Gmail"
+      },
+      {
+        "id": "gmail-2",
+        "keyName": "gmail personal",
+        "aliases": [],
+        "username": "me@example.com",
+        "password": "pw-Gmail Personal",
+        "notes": "",
+        "created": 1796000000000,
+        "updated": 1796000000000,
+        "service": "Gmail Personal"
+      },
+      {
+        "id": "meezan-bank",
+        "keyName": "bank",
+        "aliases": [],
+        "username": "me@example.com",
+        "password": "pw-Meezan Bank",
+        "notes": "",
+        "created": 1796000000000,
+        "updated": 1796000000000,
+        "service": "Meezan Bank",
+        "sites": [
+          "meezanbank.com.pk"
+        ]
+      },
+      {
+        "id": "netflix",
+        "keyName": "netflix",
+        "aliases": [],
+        "username": "me@example.com",
+        "password": "pw-Netflix",
+        "notes": "",
+        "created": 1796000000000,
+        "updated": 1796000000000,
+        "service": "Netflix"
+      }
+    ],
+    "deleted": {
+      "gone": 1797933855442
+    },
+    "created": 1796000000000,
+    "updated": 1796000500000
+  },
+  "code": "NSW5-2YJS-MGH2-81FC-HSRD-KJ0M-2AZX-PRG1",
+  "rec": {
+    "v": 1,
+    "salt": "0nmkw4EGu+c0vEnVyOAK9g==",
+    "wk": {
+      "iv": "P7m8EW2s67WwAQeE",
+      "ct": "u1+APeDQ6X6mIKzlHQ9TcfmzP89/lPCZE098HS1WDRVshG0R9E9zhzAascNrugHe"
+    },
+    "wr": {
+      "iv": "CjO/36uHw/kplO4j",
+      "ct": "bxMVGFXdTkKkt0OAccTypNxNAXCyvB7qLONRX9ZEFAJx+ICkYc8bim/MwCO6C8rZ"
+    },
+    "ver": "5d51d3982c0180c2d64c2c7d2c7f75cf31c1bf858c674410909aeb8029b511af",
+    "at": 1797933856453
+  }
+}

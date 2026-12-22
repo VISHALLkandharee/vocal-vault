@@ -1,0 +1,41 @@
+# Runs on every change. Vercel runs the same checks (except the browser tests) again before it publishes the site.
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+
+  # Publishes a downloadable zip whenever the version in extension/public/manifest.json goes up.
+  extension:
+    needs: checks
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build:extension
+      - name: Release if this version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./dist-extension/manifest.json').version")
+          if gh release view "extension-v$version" >/dev/null 2>&1; then echo "extension-v$version is already released"; exit 0; fi
+          gh release create "extension-v$version" release/*.zip --target "$GITHUB_SHA" --title "Chrome extension $version" --notes "Unzip it and load the folder in chrome://extensions, or upload the zip to the Chrome Web Store."
