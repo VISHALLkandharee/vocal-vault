@@ -26,6 +26,7 @@
 .hero{padding:clamp(40px,7vw,96px) 0 clamp(48px,7vw,96px)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
 .hero h1{font-size:clamp(40px,5.6vw,68px)}
+@media(max-width:350px){.hero h1{font-size:35px}}
 .hero h1 span{color:var(--acc);white-space:nowrap}
 .hero .lead{font-size:clamp(18px,1.6vw,21px);color:var(--mute);margin:22px 0 30px;max-width:34em}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
@@ -247,7 +248,7 @@
   <h2>Good questions.</h2>
   <div class="faq">
     <details><summary>Can you see my passwords?</summary><p>No. Everything is encrypted on your device with a key made from your master password, and we never receive that password or the key. Our servers only store scrambled data.</p></details>
-    <details><summary>What if I forget my master password?</summary><p>We can't recover it; that's the price of us not being able to read your vault. Keep it somewhere safe, and download an encrypted backup from Settings now and then.</p></details>
+    <details><summary>What if I forget my master password?</summary><p>Use your recovery code. You get one when you create your vault in the web app, and it lets you choose a new master password with your passwords intact. We can't reset it for you, because we can't read your vault, so keep the code somewhere safe and download an encrypted backup from Settings now and then.</p></details>
     <details><summary>Is my voice recorded?</summary><p>Vocal Vault doesn't record or store audio. To turn speech into text, your browser sends what you say to its own speech service (Google's in Chrome). That's why you only ever say account names, never passwords.</p></details>
     <details><summary>Which browsers and devices work?</summary><p>The extension works in Chrome and Edge on Windows, Mac and Linux. The web app works in any modern browser, including on Android and iPhone. Voice needs Chrome, Edge or Safari; everywhere else you can type.</p></details>
     <details><summary>What happens when my trial ends?</summary><p>Nothing is lost. Your passwords stay on your devices and keep working. Only syncing between devices pauses until you upgrade to Pro.</p></details>

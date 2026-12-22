@@ -92,9 +92,11 @@ export function rank(entries: Entry[], alts: string[], host?: string | null): Ma
 
 export type Intent = { type: 'lock' } | { type: 'add'; name: string } | { type: 'get' };
 
-export function intent(text: string): Intent {
+/** `entries`: an account called "New York Times" is asked for by name, not added. */
+export function intent(text: string, entries: Entry[] = []): Intent {
   const n = norm(text);
   if (/^(lock|lock (the )?(app|vault)|close( the)? vault|lock it)$/.test(n)) return { type: 'lock' };
+  if (entries.some((e) => namesOf(e).includes(n))) return { type: 'get' };
   const m = n.match(/^(?:add|save|new|create|store|remember)\b(.*)$/);
   if (m) return { type: 'add', name: core(m[1]!.replace(/\bnew\b/g, '')).join(' ') };
   return { type: 'get' };
@@ -115,10 +117,19 @@ function ordinalPick(text: string, options: Entry[]): Entry | null {
 
 /** The option an answer picks ("the second one", "work"), or null when it's still unclear. */
 export function pickOption(text: string, alts: string[], options: Entry[]): Entry | null {
-  const byOrder = ordinalPick(text, options);
-  if (byOrder) return byOrder;
-  const r = options.map((e) => ({ e, s: Math.max(...alts.map((q) => score(q, e))) })).sort((a, b) => b.s - a.s);
-  return r[0] && r[0].s >= 0.45 && (!r[1] || r[0].s - r[1].s > 0.05) ? r[0].e : null;
+  const said = [...alts, ...alts.map((q) => q.replace(/\bones?\b/gi, ' '))]; // "the home one" means home, not number 1
+  const r = options.map((e) => ({ e, s: Math.max(...said.map((q) => score(q, e))) })).sort((a, b) => b.s - a.s);
+  const named = r[0] && (!r[1] || r[0].s - r[1].s > 0.05) ? r[0] : null;
+  if (named && named.s >= 0.75) return named.e;
+  return ordinalPick(text, options) ?? (named && named.s >= 0.45 ? named.e : null);
+}
+
+/** The answer to "Which one?": one of the options, 'new' when it's a different request, or null when it's unclear. */
+export function answerTo(options: Entry[], text: string, alts: string[], entries: Entry[]): Entry | 'new' | null {
+  const best = rank(entries, alts)[0];
+  const other = !!best && !options.some((o) => o.id === best.e.id);
+  if (intent(text, entries).type !== 'get' || (other && best.s >= 0.9)) return 'new';
+  return pickOption(text, alts, options) ?? (other ? 'new' : null);
 }
 
 export const listNames = (es: Entry[]) =>

@@ -57,11 +57,13 @@ $('eDel').onclick = async () => {
   }
   if (!editing || !S.vault) return;
   const { id } = editing;
+  const undo = snapshotVault();
   S.vault.entries = S.vault.entries.filter((x) => x.id !== id);
   S.vault.deleted = { ...S.vault.deleted, [id]: Date.now() }; // so other devices delete it too
   try {
     await persist();
   } catch {
+    undo();
     return text('eErr', 'Could not save.');
   }
   if (S.current?.id === id) renderAnswer(null);
@@ -69,6 +71,14 @@ $('eDel').onclick = async () => {
   view('vMain');
   toast('Deleted');
 };
+
+/** Returns a function that puts the vault back as it is now, for when saving fails. */
+function snapshotVault() {
+  const { entries, deleted } = structuredClone(S.vault!);
+  return () => {
+    if (S.vault) Object.assign(S.vault, { entries, deleted });
+  };
+}
 
 onSubmit('fEntry', async () => {
   if (!S.vault) return;
@@ -81,6 +91,7 @@ onSubmit('fEntry', async () => {
   if (!core(keyName).length) return text('eErr', 'Use a real word as the voice key, like “insta”.');
   const clash = voiceKeyClash(S.vault.entries, [keyName, ...aliases], editing?.id);
   if (clash) return text('eErr', `“${clash.name}” is already the voice key for ${clash.entry.service}.`);
+  const undo = snapshotVault();
   const now = Date.now();
   const fields = { service, keyName, aliases, sites, username: $('eUser').value.trim(), password, notes: $('eNotes').value, updated: now };
   const target = editing && (S.vault.entries.find((e) => e.id === editing!.id) ?? editing);
@@ -91,6 +102,7 @@ onSubmit('fEntry', async () => {
   try {
     await persist();
   } catch {
+    undo();
     return text('eErr', 'Could not save.');
   }
   renderLists();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baseDomain, cleanSite, core, intent, listNames, matchesSite, pickOption, rank, voiceKeyClash } from '@core';
+import { answerTo, baseDomain, cleanSite, core, intent, listNames, matchesSite, pickOption, rank, voiceKeyClash } from '@core';
 import { entry, sample } from '../support/data';
 
 const { entries } = sample();
@@ -35,6 +35,29 @@ describe('voice matching', () => {
     expect(pickOption('personal', ['personal'], [work, personal])).toBe(personal);
     expect(pickOption('banana', ['banana'], [work, personal])).toBeNull();
     expect(listNames([work, personal])).toBe('Gmail or Gmail Personal');
+  });
+  it('after "which one?", takes a different request as a new one', () => {
+    const work = entry({ service: 'Gmail Work', keyName: 'gmail work', id: 'w' });
+    const personal = entry({ service: 'Gmail Personal', keyName: 'gmail personal', id: 'p' });
+    const all = [work, personal, ...entries.filter((e) => !/gmail/i.test(e.service))];
+    const answer = (t: string) => answerTo([work, personal], t, [t], all);
+    expect(answer('personal')).toBe(personal);
+    expect(answer('the second one')).toBe(personal);
+    expect(answer('the personal one')).toBe(personal);
+    expect(answer('the work one')).toBe(work);
+    expect(answer('number two')).toBe(personal);
+    expect(answer('one')).toBe(work);
+    expect(answer('instagram')).toBe('new');
+    expect(answer('add netflix')).toBe('new');
+    expect(answer('lock')).toBe('new');
+    expect(answer('gmail')).toBeNull();
+    expect(answer('banana')).toBeNull();
+  });
+  it('finds accounts whose name starts like a command', () => {
+    const nyt = entry({ service: 'New York Times', keyName: 'new york times' });
+    expect(intent('new york times', [nyt])).toEqual({ type: 'get' });
+    expect(intent('new york times')).toEqual({ type: 'add', name: 'york times' });
+    expect(intent('add new york times', [nyt]).type).toBe('add');
   });
   it('spots a voice key that’s taken, by name or alias, but not by the account itself', () => {
     expect(voiceKeyClash(entries, ['Gram'])).toMatchObject({ name: 'gram', entry: { service: 'Instagram' } });

@@ -175,6 +175,8 @@ $('sImport').addEventListener('change', async () => {
     show('scrUnlock');
   } catch {
     text('sErr', 'That file isn’t a Vocal Vault backup.');
+  } finally {
+    $('sImport').value = ''; // so choosing the same file again counts as a change
   }
 });
 

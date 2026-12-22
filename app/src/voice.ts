@@ -1,5 +1,5 @@
 // Listening, and answering what was said or typed.
-import { core, intent, listNames, pickOption, rank, type Entry } from '@core';
+import { answerTo, core, intent, listNames, rank, type Entry } from '@core';
 import { copy } from './clipboard';
 import { $, onSubmit } from './dom';
 import { openEntry } from './entry';
@@ -47,12 +47,12 @@ async function handle(text: string, heard: string[] = []) {
   const alts = (heard.length ? heard : [text]).filter(Boolean);
   if (convo.options) {
     const options = convo.options;
-    const pick = pickOption(text, alts, options);
+    const pick = answerTo(options, text, alts, S.vault.entries);
     if (!pick) return askAgain(`Say ${listNames(options)}.`, 'Which one?');
     resetConvo();
-    return found(pick, []);
+    if (pick !== 'new') return found(pick, []);
   }
-  const it = intent(text);
+  const it = intent(text, S.vault.entries);
   if (it.type === 'lock') {
     resetConvo();
     say('Locked');

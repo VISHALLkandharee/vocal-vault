@@ -1,10 +1,10 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f5f2,#0e1210);--card:light-dark(#fff,#161c19);--card2:light-dark(#eef0ec,#1d2420);
 --ink:light-dark(#121614,#eef2ef);--mute:light-dark(#5b645f,#93a098);--line:light-dark(#dde2dd,#28322d);
---acc:#ff5a36;--acc2:light-dark(#d93d1b,#ff7a5c);--ok:light-dark(#137a52,#3fcf95);--warn:light-dark(#9a6200,#f0b23c);--bad:light-dark(#c62f22,#ff6b5e)}
+--acc:#ff5a36;--acc2:light-dark(#d93d1b,#ff7a5c);--ok:light-dark(#137a52,#3fcf95);--warn:light-dark(#8a5700,#f0b23c);--bad:light-dark(#c62f22,#ff6b5e)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;overflow-x:hidden}
-body{width:380px;min-height:480px;background:var(--bg);color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{overflow-wrap:break-word;width:380px;min-height:480px;background:var(--bg);color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 body.tab{width:auto;min-height:100vh}
 body.tab .view{max-width:520px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
 .view{padding:14px 16px 16px}
@@ -85,7 +85,7 @@ summary{cursor:pointer;font-weight:600;min-height:28px;display:flex;align-items:
 .switch input{width:18px;height:18px;min-height:0;flex:none;accent-color:var(--acc)}
 .warnicon{width:44px;height:44px;border-radius:50%;background:var(--warn);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;margin:6px 0 10px}
 #vConfirm h1{font-size:18px}
-.toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:13px;max-width:calc(100% - 24px);z-index:9;text-align:center}
+.toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:13px;width:max-content;max-width:calc(100% - 24px);z-index:9;text-align:center}
 .av.c0{background:#e4572e}.av.c1{background:#2e86ab}.av.c2{background:#7b2cbf}.av.c3{background:#1b998b}.av.c4{background:#c2410c}.av.c5{background:#4361ee}.av.c6{background:#b5179e}.av.c7{background:#2a9d8f}.av.c8{background:#d00000}.av.c9{background:#3a5a40}
 .v.picks{font-family:inherit;display:flex;flex-wrap:wrap;gap:6px}
 

@@ -6,11 +6,11 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f5f2,#0e1210);--card:light-dark(#ffffff,#161c19);--card2:light-dark(#eef0ec,#1d2420);
 --ink:light-dark(#121614,#eef2ef);--mute:light-dark(#5b645f,#93a098);--line:light-dark(#dde2dd,#28322d);
---acc:#ff5a36;--acc2:light-dark(#d93d1b,#ff7a5c);--ok:light-dark(#137a52,#3fcf95);--warn:light-dark(#9a6200,#f0b23c);--bad:light-dark(#c62f22,#ff6b5e)}
+--acc:#ff5a36;--acc2:light-dark(#d93d1b,#ff7a5c);--ok:light-dark(#137a52,#3fcf95);--warn:light-dark(#8a5700,#f0b23c);--bad:light-dark(#c62f22,#ff6b5e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;min-height:100vh}
+body{overflow-wrap:break-word;background:var(--bg);color:var(--ink);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;min-height:100vh}
 button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,16px) 64px}
 h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
@@ -123,7 +123,7 @@ details.sec summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;
 .switch input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--acc)}
 .switch span{font-weight:600;font-size:15px}
 
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;max-width:calc(100vw - 32px);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;width:max-content;max-width:calc(100vw - 32px);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 footer.note .applinks a{color:inherit}
 footer.note{margin-top:40px;font-size:13px;color:var(--mute);line-height:1.6}
-@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.field .k{width:70px}header.top .acts .lbl{display:none}}
+@media(max-width:600px){.card .btn,.dbody .btn,dialog .btn{white-space:normal}.inline>input{min-width:0}.row2{grid-template-columns:minmax(0,1fr)}.field .k{width:70px}header.top .acts .lbl{display:none}}

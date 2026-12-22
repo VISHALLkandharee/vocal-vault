@@ -1,5 +1,5 @@
 // Listening, and answering what was said or typed.
-import { core, intent, listNames, pickOption, rank, type Entry } from '@core';
+import { answerTo, core, intent, listNames, rank, type Entry } from '@core';
 import { send } from '../messages';
 import { $, clearHash, isTab, onSubmit, openTab, setHeard, setMini, setStatus, text, view } from './dom';
 import { openEdit } from './edit';
@@ -158,12 +158,12 @@ async function handle(said: string, heard: string[] = []) {
   const alts = [...new Set((heard.length ? heard : [said]).map((s) => s.trim()).filter(Boolean))];
   if (convo.options) {
     const options = convo.options;
-    const pick = pickOption(said, alts, options);
+    const pick = answerTo(options, said, alts, S.vault.entries);
     if (!pick) return askAgain(`Say ${listNames(options)}.`, 'Which one?', listNames(options) + '?');
     resetConvo();
-    return found(pick);
+    if (pick !== 'new') return found(pick);
   }
-  const it = intent(said);
+  const it = intent(said, S.vault.entries);
   if (it.type === 'lock') {
     resetConvo();
     return lock();

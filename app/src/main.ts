@@ -33,6 +33,8 @@ async function boot() {
     clearOpen();
     showUnlock();
   }
-  setTimeout(() => document.querySelector<HTMLInputElement>('section:not(.hidden) input')?.focus(), 50);
+  setTimeout(() => {
+    if (document.activeElement === document.body) document.querySelector<HTMLInputElement>('section:not(.hidden) input')?.focus();
+  }, 50);
 }
 boot();

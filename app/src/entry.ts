@@ -45,6 +45,14 @@ export function openEntry(e: Entry | null, spokenName = '') {
   (e || spokenName ? $('eUser') : $('eService')).focus();
 }
 
+/** Returns a function that puts the vault back as it is now, for when saving fails. */
+function snapshotVault() {
+  const { entries, deleted } = structuredClone(S.vault!);
+  return () => {
+    if (S.vault) Object.assign(S.vault, { entries, deleted });
+  };
+}
+
 $('ePw').addEventListener('input', paint);
 $('eShow').onclick = () => showPassword($('ePw').type === 'password');
 $('eGen').onclick = () => {
@@ -63,11 +71,13 @@ $('eDel').onclick = async () => {
   }
   if (!editing || !S.vault) return;
   const { id } = editing;
+  const undo = snapshotVault();
   S.vault.entries = S.vault.entries.filter((x) => x.id !== id);
   S.vault.deleted = { ...S.vault.deleted, [id]: Date.now() };
   try {
     await persist();
   } catch {
+    undo();
     if (S.vault) toast('Could not save — storage full or blocked');
     return;
   }
@@ -97,6 +107,7 @@ onSubmit('fEntry', async () => {
     err.textContent = `“${clash.name}” is already the voice key for ${clash.entry.service}. Use a different one.`;
     return;
   }
+  const undo = snapshotVault();
   const now = Date.now();
   const fields = { service, keyName, aliases, username: $('eUser').value.trim(), password, notes: $('eNotes').value, updated: now };
   // A sync may have swapped in a newer copy of this account while the form was open: change the one in the vault.
@@ -108,6 +119,7 @@ onSubmit('fEntry', async () => {
   try {
     await persist();
   } catch {
+    undo();
     err.textContent = 'Could not save — browser storage is full or blocked.';
     return;
   }
