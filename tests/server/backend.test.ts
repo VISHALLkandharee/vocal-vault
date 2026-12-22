@@ -72,12 +72,18 @@ describe('subscriptions', () => {
     await apply('sub_1', 'active', '2026-12-01');
     expect((await profile())!.subscription_status).toBe('canceled');
   });
-  // Known gap in the deployed function, see docs/known-issues.md. This turns red once it is fixed: then change it to a normal test.
-  it.fails('keeps Pro when an older subscription ends after a new one was bought', async () => {
+  it('keeps Pro when an older subscription ends after a new one was bought', async () => {
     await apply('sub_old', 'active', '2026-12-01');
     await apply('sub_new', 'active', '2026-12-02');
     await apply('sub_old', 'canceled', '2026-12-03');
-    expect((await profile())!.plan).toBe('pro');
+    expect(await profile()).toMatchObject({ plan: 'pro', paddle_subscription_id: 'sub_new', subscription_status: 'active' });
+  });
+  it('still ends Pro when the current subscription ends after an older one', async () => {
+    await apply('sub_old', 'active', '2026-12-01');
+    await apply('sub_new', 'active', '2026-12-02');
+    await apply('sub_old', 'canceled', '2026-12-03');
+    await apply('sub_new', 'canceled', '2026-12-04');
+    expect((await profile())!.plan).not.toBe('pro');
   });
 });
 

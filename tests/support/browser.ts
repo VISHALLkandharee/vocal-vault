@@ -95,13 +95,19 @@ export const steps = (page: Page) => ({
     await page.waitForFunction(() => document.querySelector('#aSync')!.textContent!.startsWith('Synced'));
     await page.click('#bSetClose');
   },
-  async recover(code: string, password: string) {
+  /** emailCode: for an account vault, reads the code the server emailed (the old version asks for none). */
+  async recover(code: string, password: string, emailCode?: () => string | undefined) {
     await page.click('#uForgot summary');
     await page.click('#uRecover');
     await page.fill('#rCode', code);
     await page.fill('#rPw', password);
     await page.fill('#rPw2', password);
     await page.click('#rBtn');
+    if (emailCode) {
+      await page.locator('#rEmailCode').waitFor({ timeout: 20_000 });
+      await page.fill('#rEmailCode', emailCode()!);
+      await page.click('#rBtn');
+    }
     return this.saveCode();
   },
   /** Types a voice key and reads the password that comes up. */

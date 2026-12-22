@@ -137,6 +137,10 @@ export interface ElementIds {
   rEmailWrap: HTMLElement;
   rEmail: HTMLInputElement;
   rCode: HTMLInputElement;
+  rEmailCodeWrap: HTMLElement;
+  rEmailCode: HTMLInputElement;
+  rEmailHint: HTMLElement;
+  rResend: HTMLButtonElement;
   rPw: HTMLInputElement;
   rPw2: HTMLInputElement;
   rErr: HTMLElement;

@@ -8,6 +8,7 @@ type Handler = (req: Request) => Response | Promise<Response>;
 const SECRETS: Record<string, string> = {
   SUPABASE_URL: API,
   SUPABASE_SERVICE_ROLE_KEY: 'service',
+  SUPABASE_ANON_KEY: 'anon',
   PADDLE_API_KEY: 'pdl_test',
   PADDLE_ENV: 'sandbox',
   PADDLE_WEBHOOK_SECRET: 'whsec_test',
@@ -39,6 +40,8 @@ export async function createBackend() {
   await loadFunctions();
   /** Set to make requests fail or wait: called first for every request. */
   const hooks: { before?: (path: string, body: any) => Promise<Response | void> | Response | void } = {};
+  /** The last one-time code emailed to each address, as Supabase Auth would send it. */
+  const mail = new Map<string, string>();
   const paddle = { subscriptions: new Map<string, { status: string; scheduled_change: { action: string } | null }>(), calls: [] as string[] };
 
   const one = async <T>(sql: string, params: unknown[] = []) => (await db.query<T>(sql, params)).rows[0];
@@ -64,6 +67,20 @@ export async function createBackend() {
     if (path === '/auth/v1/token?grant_type=password') {
       const u = await checkPassword(body.email, body.password);
       return u ? session(u.id) : json({ error_code: 'invalid_credentials', msg: 'Invalid login credentials' }, 400);
+    }
+    if (path === '/auth/v1/otp') {
+      const u = await one<{ id: string }>('select id from auth.users where email = $1', [body.email]);
+      if (!u) return json({ error_code: 'otp_disabled', msg: 'Signups not allowed for otp' }, 422);
+      mail.set(body.email, String(Math.floor(100000 + Math.random() * 900000)));
+      return json({});
+    }
+    if (path === '/auth/v1/verify') {
+      const u = await one<{ id: string }>('select id from auth.users where email = $1', [body.email]);
+      if (!u || body.type !== 'email' || mail.get(body.email) !== body.token)
+        return json({ error_code: 'otp_expired', msg: 'Token has expired or is invalid' }, 403);
+      mail.delete(body.email);
+      const s = await (await session(u.id)).json();
+      return json({ ...s, user: { id: u.id } });
     }
     if (path === '/auth/v1/token?grant_type=refresh_token') {
       const t = await one<{ user_id: string }>('delete from auth.refresh_tokens where token = $1 returning user_id', [body.refresh_token]);
@@ -139,6 +156,6 @@ export async function createBackend() {
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => handle(new Request(input, init))) as typeof fetch;
   };
   install();
-  return { db, one, handle, hooks, paddle, install, function: (name: string) => handlers.get(name)! };
+  return { db, one, handle, hooks, paddle, mail, install, function: (name: string) => handlers.get(name)! };
 }
 export type Backend = Awaited<ReturnType<typeof createBackend>>;

@@ -203,6 +203,7 @@ const clearFields = () => FIELDS.forEach((id) => ($(id).value = ''));
 
 function openRecover(where: typeof from) {
   from = where;
+  resetStage();
   const email = where === 'lock' ? getAccount()?.email : undefined;
   const local = getRecoveryLocal();
   const blocked = where === 'lock' && !email && (!local || local.salt !== storedVault()?.salt);
@@ -225,13 +226,16 @@ function openRecover(where: typeof from) {
 $('uRecover').onclick = () => openRecover('lock');
 $('siForgot').onclick = () => openRecover('setup');
 $('bRecX').onclick = $('bRecCancel').onclick = () => {
+  resetStage();
   clearFields();
   $('dRecover').close();
 };
+$('dRecover').addEventListener('close', () => resetStage());
 
 const RECOVER_ERRORS: Record<string, string> = {
   recovery_failed: 'That recovery code doesn’t match this account. Check it and try again.',
-  conflict: 'Your vault changed on another device just now. Try again.',
+  conflict: 'Your vault changed on another device just now. Tap “Send a new code”, then try again with the new code.',
+  email_code_failed: 'That email code is wrong or has expired. Use the newest email, or tap “Send a new code”.',
   stale: 'This recovery code is from before your master password was last changed, so it can’t open the vault now.',
 };
 class RecoveryError extends Error {
@@ -240,8 +244,45 @@ class RecoveryError extends Error {
   }
 }
 
+/* An account recovery waits here between the recovery code check and the code from the email. */
+type Pending = { email: string; keys: CodeKeys; pw: string; data: VaultData; expected: number };
+let pending: Pending | null = null;
+const LOCKED = ['rEmail', 'rCode', 'rPw', 'rPw2'] as const;
+
+function resetStage() {
+  pending = null;
+  hide('rEmailCodeWrap', true);
+  $('rEmailCode').value = '';
+  text('rEmailHint', '');
+  LOCKED.forEach((id) => ($(id).readOnly = false));
+  text('rBtn', 'Set new master password');
+}
+function showEmailStage(email: string, sent: boolean) {
+  LOCKED.forEach((id) => ($(id).readOnly = true));
+  hide('rEmailCodeWrap', false);
+  text(
+    'rEmailHint',
+    sent
+      ? `We emailed a code to ${email}. It can take a minute to arrive, so check your spam folder too.`
+      : 'We couldn’t send the email just now. Wait a minute, then tap “Send a new code”.',
+  );
+  text('rBtn', 'Confirm and set new password');
+  $('rEmailCode').focus();
+}
+function finished(newCode: string, account: boolean) {
+  clearFailures();
+  resetStage();
+  clearFields();
+  $('dRecover').close();
+  enterApp(false);
+  showKit(newCode, true);
+  toast(account ? 'New master password set. Sign in with it on your other devices.' : 'New master password set.', 6000);
+}
+const showError = (e: unknown) => text('rErr', RECOVER_ERRORS[codeOf(e) ?? ''] ?? errMsg(e));
+
 onSubmit('fRecover', async () => {
   text('rErr', '');
+  if (pending) return confirmEmailCode(pending);
   const code = parseRecoveryCode($('rCode').value);
   const pw = $('rPw').value;
   const email = from === 'setup' ? $('rEmail').value.trim() : (getAccount()?.email ?? '');
@@ -249,21 +290,44 @@ onSubmit('fRecover', async () => {
   if (!code) return text('rErr', 'That doesn’t look like a recovery code. It has 32 letters and numbers, like XXXX-XXXX-….');
   if (masterTooWeak(pw)) return text('rErr', 'Choose a stronger new master password (10+ characters, mix it up).');
   if (pw !== $('rPw2').value) return text('rErr', 'The new passwords don’t match.');
+  let sent: boolean | null = null;
   await busy($('rBtn'), 'Checking code…', async () => {
     try {
       const keys = await recoveryKeys(code);
-      const newCode = email ? await recoverAccount(email, keys, pw) : await recoverLocal(keys, pw);
-      clearFailures();
-      clearFields();
-      $('dRecover').close();
-      enterApp(false);
-      showKit(newCode, true);
-      toast(email ? 'New master password set. Sign in with it on your other devices.' : 'New master password set.', 6000);
+      if (email) sent = await startAccount(email, keys, pw);
+      else finished(await recoverLocal(keys, pw), false);
     } catch (e) {
-      text('rErr', RECOVER_ERRORS[codeOf(e) ?? ''] ?? errMsg(e));
+      showError(e);
     }
   });
+  if (sent !== null && pending) showEmailStage(email, sent);
 });
+
+async function confirmEmailCode(p: Pending) {
+  const token = $('rEmailCode').value.replace(/\s/g, '');
+  if (!/^[0-9]{6,10}$/.test(token)) return text('rErr', 'Enter the code from the email.');
+  await busy($('rBtn'), 'Saving…', async () => {
+    try {
+      finished(await completeAccount(p, token), true);
+    } catch (e) {
+      showError(e);
+    }
+  });
+}
+$('rResend').onclick = async () => {
+  const p = pending;
+  if (!p) return;
+  text('rErr', '');
+  let sent = false;
+  await busy($('rResend'), 'Sending…', async () => {
+    try {
+      sent = await startAccount(p.email, p.keys, p.pw);
+    } catch (e) {
+      showError(e);
+    }
+  });
+  if (pending) showEmailStage(p.email, sent);
+};
 
 type CodeKeys = Awaited<ReturnType<typeof recoveryKeys>>;
 const unwrapKey = (k: CodeKeys, wk: LocalRecovery['wk']) =>
@@ -271,8 +335,8 @@ const unwrapKey = (k: CodeKeys, wk: LocalRecovery['wk']) =>
     throw new RecoveryError('recovery_failed');
   });
 
-/** Account vault: the server checks the code and stores the re-encrypted vault, new sign-in and new code in one step. */
-async function recoverAccount(email: string, keys: CodeKeys, pw: string): Promise<string> {
+/** Account vault, step 1: the server checks the recovery code and emails a one-time code to the account. */
+async function startAccount(email: string, keys: CodeKeys, pw: string): Promise<boolean> {
   const remote = await cloud.recoverBegin(email, keys.proof);
   const oldKey = await unwrapKey(keys, remote.wk);
   let data: VaultData | null = remote.blob?.salt === remote.salt ? await openWithKey(remote.blob, oldKey) : null;
@@ -282,13 +346,18 @@ async function recoverAccount(email: string, keys: CodeKeys, pw: string): Promis
     if (local) data = data ? merge(local, data) : local;
   }
   if (!data) throw new RecoveryError('stale');
-  text('rBtn', 'Saving…');
+  pending = { email, keys, pw, data, expected: remote.blob ? remote.version : -1 };
+  return remote.email_sent !== false;
+}
+
+/** Step 2: with the emailed code, the server stores the re-encrypted vault, new sign-in and new code in one step. */
+async function completeAccount({ email, keys, pw, data, expected }: Pending, email_token: string): Promise<string> {
   const salt = newSalt();
   const key = await deriveKey(pw, salt, ITER);
   const blob = await seal(key, salt, ITER, data);
   const { code, rec } = await createRecoveryFor(key, b64(salt));
   const auth_hash = await cloud.authHash(pw, email);
-  await cloud.recoverFinish({ email, proof: keys.proof, auth_hash, blob, expected: remote.blob ? remote.version : -1, rec });
+  await cloud.recoverFinish({ email, proof: keys.proof, email_token, auth_hash, blob, expected, rec });
   markWiped(); // a sync that was already running must not write the old data back
   writeJson(KEYS.vault, blob);
   setRecoveryLocal({ v: 1, ...rec, at: Date.now(), confirmed: false });

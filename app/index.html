@@ -237,6 +237,8 @@
   <p class="small mute" style="margin:6px 0 4px" id="rIntro">Enter your recovery code and choose a new master password. Your saved passwords stay as they are.</p>
   <div id="rEmailWrap"><label for="rEmail">Account email</label><input id="rEmail" type="email" autocomplete="email" maxlength="200"></div>
   <label for="rCode">Recovery code</label><input id="rCode" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX">
+  <div id="rEmailCodeWrap" class="hidden"><label for="rEmailCode">Code from your email</label><input id="rEmailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" spellcheck="false">
+    <div class="hint" id="rEmailHint"></div><button type="button" class="linkbtn small mute" id="rResend">Send a new code</button></div>
   <label for="rPw">New master password</label><input id="rPw" type="password" autocomplete="new-password">
   <div class="hint">At least 10 characters. A short sentence works well.</div>
   <label for="rPw2">Confirm new master password</label><input id="rPw2" type="password" autocomplete="new-password">

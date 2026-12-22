@@ -167,7 +167,10 @@ describe('recovery code', () => {
     const keys = await recoveryKeys(parseRecoveryCode(code)!);
     await expect(cloud.recoverBegin(EMAIL, '0'.repeat(64))).rejects.toMatchObject({ code: 'recovery_failed' });
     await expect(cloud.recoverBegin('nobody@example.com', keys.proof)).rejects.toMatchObject({ code: 'recovery_failed' });
+    expect(be.mail.has(EMAIL)).toBe(false); // a wrong code sends no email
     const r = await cloud.recoverBegin(EMAIL, keys.proof);
+    expect(r.email_sent).toBe(true);
+    const emailed = be.mail.get(EMAIL)!;
     const data = await openWithKey(r.blob, await unwrapVaultKey(keys.wrapRaw, r.wk));
     const n = await local(data, 'another password 9');
     const fresh = await createRecoveryFor(n.key, b64(n.salt));
@@ -175,12 +178,18 @@ describe('recovery code', () => {
     const done = {
       email: EMAIL,
       proof: keys.proof,
+      email_token: emailed,
       auth_hash: await cloud.authHash('another password 9', EMAIL),
       blob: await seal(n.key, n.salt, 1000, data),
       rec: fresh.rec,
     };
+    await expect(cloud.recoverFinish({ ...done, email_token: '000000', expected: r.version })).rejects.toMatchObject({ code: 'email_code_failed' });
+    await expect(cloud.recoverFinish({ ...done, email_token: 'abc', expected: r.version })).rejects.toMatchObject({ code: 'email_code_failed' });
+    await expect(signIn()).resolves.toBeTruthy(); // nothing changed yet
     await expect(cloud.recoverFinish({ ...done, expected: 99 })).rejects.toMatchObject({ code: 'conflict' });
-    await cloud.recoverFinish({ ...done, expected: r.version });
+    // the code was used up by the conflicting try, so a new one is emailed
+    await cloud.recoverBegin(EMAIL, keys.proof);
+    await cloud.recoverFinish({ ...done, email_token: be.mail.get(EMAIL)!, expected: r.version });
     expect(names((await signIn({ masterPw: 'another password 9' })).data)).toEqual(names(sample()));
     await expect(signIn()).rejects.toMatchObject({ code: 'bad_login' });
     await expect(cloud.recoverBegin(EMAIL, keys.proof)).rejects.toMatchObject({ code: 'recovery_failed' });

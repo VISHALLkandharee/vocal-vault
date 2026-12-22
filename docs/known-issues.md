@@ -1,9 +1,5 @@
 # Known issues
 
-## An old subscription ending can switch off Pro
-
-If someone cancels, buys Pro again, and the first subscription then ends, the database function `apply_subscription` marks them as free although the second one is paid. It should ignore the end of a subscription that is not the current one. The fix is a new migration. `tests/server/backend.test.ts` shows the problem as an expected failure; make it a normal test once it is fixed.
-
 ## A recovery code can't be used for a very large vault
 
 The `recover` function accepts 2 MB, while a vault may be 5 MB. A 2 MB vault holds thousands of logins, so nobody is close to it.
@@ -11,6 +7,10 @@ The `recover` function accepts 2 MB, while a vault may be 5 MB. A 2 MB vault hol
 ## The extension's backup file leaves out the recovery code
 
 A backup made in the extension opens with the master password only. Backups made in the web app include it.
+
+## Recovery needs the email template to show the code
+
+Recovering an account emails a one-time code through Supabase Auth's **Magic link** template. That template must contain `{{ .Token }}`, or the person gets a link they can't use here. Set in Supabase → Authentication → Emails → Templates.
 
 ## Not covered by the tests
 

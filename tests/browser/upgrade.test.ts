@@ -71,7 +71,7 @@ it('an account made on the old version: stays unlocked, updates itself, works of
   expect(await me.names()).toEqual(['Added offline', 'Gmail', 'Instagram']);
 
   await page.click('#bLock');
-  const newCode = await me.recover(code, 'my new phrase 22');
+  const newCode = await me.recover(code, 'my new phrase 22', () => be.mail.get('me@example.com'));
   expect(newCode).not.toBe(code);
   expect(await me.names()).toEqual(['Added offline', 'Gmail', 'Instagram']);
 

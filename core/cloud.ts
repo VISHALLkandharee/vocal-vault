@@ -45,7 +45,7 @@ function errorCode(d: ErrorBody | null, status: number): string {
   if (d.error_code === 'user_already_exists') return 'exists';
   if (d.error_code === 'email_not_confirmed') return 'unconfirmed';
   if (d.error_code === 'over_request_rate_limit' || status === 429) return 'rate_limited';
-  if (d.error === 'recovery_failed') return 'recovery_failed';
+  if (d.error === 'recovery_failed' || d.error === 'email_code_failed') return d.error;
   if (status === 401) return 'expired';
   return typeof d.error === 'string' && /^[a-z_]+$/.test(d.error) ? d.error : 'server';
 }
@@ -158,9 +158,21 @@ export const cancelDelete = (sess: Session) => post<{ renewal: boolean | null }>
 export const setRecovery = (sess: Session, r: ServerRecovery) => rpc<void>('set_recovery', sess, { p_salt: r.salt, p_wk: r.wk, p_wr: r.wr, p_verifier: r.ver });
 export const getRecovery = (sess: Session) => rpc<(ServerRecovery & { at: string }) | null>('get_recovery', sess);
 export const recoverBegin = (email: string, proof: string) =>
-  post<{ salt: string; wk: Wrapped; blob: VaultBlob | null; version: number }>('/functions/v1/recover', { action: 'begin', email: normEmail(email), proof });
-export const recoverFinish = (p: { email: string; proof: string; auth_hash: string; blob: VaultBlob; expected: number; rec: ServerRecovery }) =>
-  post<{ ok: true; version: number }>('/functions/v1/recover', { ...p, action: 'finish', email: normEmail(p.email) });
+  post<{ salt: string; wk: Wrapped; blob: VaultBlob | null; version: number; email_sent?: boolean }>('/functions/v1/recover', {
+    action: 'begin',
+    email: normEmail(email),
+    proof,
+  });
+/** email_token: the one-time code that recoverBegin emailed to the account. */
+export const recoverFinish = (p: {
+  email: string;
+  proof: string;
+  email_token: string;
+  auth_hash: string;
+  blob: VaultBlob;
+  expected: number;
+  rec: ServerRecovery;
+}) => post<{ ok: true; version: number }>('/functions/v1/recover', { ...p, action: 'finish', email: normEmail(p.email) });
 
 /* ---------- billing ---------- */
 export const upgradeUrl = (sess: Session, plan: 'yearly' | 'monthly' = 'yearly', base = SITE) =>
