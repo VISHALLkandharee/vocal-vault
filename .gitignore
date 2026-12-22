@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-extension/
+release/
+.vercel/
+.env*
+supabase/.temp/
+*.log

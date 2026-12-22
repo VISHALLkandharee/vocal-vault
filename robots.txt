@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /app/
-Disallow: /upgrade.html
-Sitemap: https://vocalvault.vishallkumar.com/sitemap.xml

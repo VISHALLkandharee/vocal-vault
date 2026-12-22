@@ -1,0 +1,20 @@
+# Supabase CLI settings. verify_jwt matches what is deployed today; the CLI applies it on `supabase functions deploy`.
+project_id = "qffxuparxtkswyylitmo"
+
+# Paddle calls this one; it checks Paddle's signature itself.
+[functions.paddle-webhook]
+verify_jwt = false
+
+# People who forgot their master password aren't signed in; the recovery code is the proof.
+[functions.recover]
+verify_jwt = false
+
+# Called hourly by the database with its own key.
+[functions.purge-accounts]
+verify_jwt = false
+
+[functions.billing-portal]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
