@@ -41,6 +41,7 @@ async function popup(dir = 'ext', query = '') {
   return page;
 }
 async function setUp(page: Page) {
+  await page.waitForFunction(() => document.activeElement?.id === 'sPw');
   await page.fill('#sPw', PW);
   await page.fill('#sPw2', PW);
   await page.click('#sBtn');
@@ -72,6 +73,7 @@ it('opens a vault made by extension 0.5.2, and syncs it', async () => {
   await setUp(old);
   await add(old, 'Instagram', 'instagram.com');
   await old.click('#bSettings');
+  await old.waitForFunction(() => document.activeElement?.id === 'aEmail'); // the old popup moves the focus a moment later, even while you type
   await old.fill('#aEmail', 'me@example.com');
   await old.fill('#acctPw', PW);
   await old.click('#bCreate');
@@ -273,4 +275,32 @@ it('linking an account includes a login saved from a page while the popup was op
   await link(page);
   expect(await names()).toEqual(['Shop']);
   await expect.poll(() => cloudNames(), { timeout: 15_000 }).toEqual(['Shop']);
+});
+
+it.each(['popup', 'background'])('keeps both logins when the popup and the background save at the same instant (%s first)', async (first) => {
+  const page = await popup();
+  await setUp(page);
+  await ext.fromSite({ type: 'cap-submit', username: 'me', password: 'typed' }, 'https://shop.com/');
+  await page.click('#bAdd');
+  await page.fill('#eService', 'Bank');
+  await page.fill('#eKey', 'bank');
+  await page.fill('#ePw', 'x');
+  const fromPopup = () => page.click('#fEntry button.pri >> nth=-1');
+  const fromBackground = () => ext.fromSite({ type: 'cap-save', voiceKey: 'shop' }, 'https://shop.com/');
+  // the first save has read the vault and is about to store it when the second one starts
+  let reached!: () => void;
+  const storing = new Promise<void>((r) => (reached = r));
+  ext.hooks.beforeSet = async (v) => {
+    if (!v.vault) return;
+    ext.hooks.beforeSet = undefined;
+    reached();
+    await new Promise((r) => setTimeout(r, 1500));
+  };
+  const one = first === 'popup' ? fromPopup() : fromBackground();
+  await storing;
+  await (first === 'popup' ? fromBackground() : fromPopup());
+  await one;
+  await page.locator('#vMain').waitFor();
+  await page.waitForTimeout(1800);
+  expect(await names()).toEqual(['Bank', 'Shop']);
 });

@@ -4,7 +4,7 @@ import {
   type OpenVault, type VaultData,
 } from '@core'; // prettier-ignore
 import type { CaptureInfo, CaptureSaved, Message, SyncReply } from './messages';
-import { memory, store, type Captured } from './storage';
+import { memory, store, withVaultLock, type Captured } from './storage';
 
 async function ensureAlarms() {
   if (!(await chrome.alarms.get('vv-lock'))) chrome.alarms.create('vv-lock', { periodInMinutes: 1 });
@@ -123,37 +123,40 @@ async function syncRound(): Promise<SyncReply> {
       ...open,
       session: account,
       // the popup may have saved while we were talking to the server: fold its changes in, never overwrite them
-      saveLocal: async (blob, merged) => {
-        const cur = await store.get('vault');
-        if (!cur) return; // erased or signed out meanwhile
-        if (cur.ct !== open.ct) {
-          let theirs: VaultData;
-          try {
-            theirs = await openWithKey(cur, open.key);
-          } catch {
-            return; // master password changed meanwhile
-          }
-          blob = await seal(open.key, open.salt, open.iter, merge(theirs, merged));
-          again = true;
-        } else ct = blob.ct;
-        await store.set({ vault: blob });
-      },
+      saveLocal: (blob, merged) =>
+        withVaultLock(async () => {
+          const cur = await store.get('vault');
+          if (!cur) return; // erased or signed out meanwhile
+          if (cur.ct !== open.ct) {
+            let theirs: VaultData;
+            try {
+              theirs = await openWithKey(cur, open.key);
+            } catch {
+              return; // master password changed meanwhile
+            }
+            blob = await seal(open.key, open.salt, open.iter, merge(theirs, merged));
+            again = true;
+          } else ct = blob.ct;
+          await store.set({ vault: blob });
+        }),
       saveSession: async (s) => {
         if (await store.get('account')) await store.set({ account: s });
       },
     });
-    const cur = await store.get('vault');
-    if (r.pwChanged && remoteBlob && cur?.salt === b64(open.salt)) {
-      if (cur.ct !== synced) {
-        // not all of it had synced: keep it aside until the new password is entered
-        const data = await openWithKey(cur, open.key);
-        await store.set({ kept: await keepAside((await store.get('kept')) ?? [], { ...open, data }) });
-        await memory.set({ held: { k: await exportKey(open.key), salt: cur.salt, last: Date.now() } });
+    await withVaultLock(async () => {
+      const cur = await store.get('vault');
+      if (r.pwChanged && remoteBlob && cur?.salt === b64(open.salt)) {
+        if (cur.ct !== synced) {
+          // not all of it had synced: keep it aside until the new password is entered
+          const data = await openWithKey(cur, open.key);
+          await store.set({ kept: await keepAside((await store.get('kept')) ?? [], { ...open, data }) });
+          await memory.set({ held: { k: await exportKey(open.key), salt: cur.salt, last: Date.now() } });
+        }
+        // master password was changed on another device: take the new vault and ask for the new password
+        await store.set({ vault: remoteBlob, notice: 'pwchanged' });
+        await memory.remove('sess');
       }
-      // master password was changed on another device: take the new vault and ask for the new password
-      await store.set({ vault: remoteBlob, notice: 'pwchanged' });
-      await memory.remove('sess');
-    }
+    });
     await store.set({
       syncState: { at: Date.now(), ok: !r.planRequired && !r.pwChanged, planRequired: !!r.planRequired, ct: r.planRequired || r.pwChanged ? synced : ct },
     });
@@ -257,29 +260,33 @@ async function handleCapture(msg: CaptureMessage, sender: chrome.runtime.Message
     }
     case 'cap-save': {
       if (!cap) return { ok: false, error: 'This login expired. Sign in again to save it.' };
-      const v = await openVault();
-      if (!v) return { ok: false, locked: true };
-      const now = Date.now();
-      const known = findExisting(v.data, cap);
-      let keyName: string;
-      if (known) {
-        known.password = cap.password;
-        if (cap.username && !known.username) known.username = cap.username;
-        known.updated = now;
-        keyName = known.keyName;
-      } else {
-        keyName = String(msg.voiceKey || '').trim() || suggestKey(v.data, cap.base);
-        if (!core(keyName).length) return { ok: false, error: 'Use a real word as the voice key, like “insta”.' };
-        const clash = voiceKeyClash(v.data.entries, [keyName]);
-        if (clash) return { ok: false, error: `“${keyName}” is already used for ${clash.entry.service}. Pick another.` };
-        const { base, username, password } = cap;
-        v.data.entries.push({ id: uid(), service: siteName(base), keyName, aliases: [], sites: [base], username, password, notes: '', created: now, updated: now }); // prettier-ignore
-      }
-      v.data.updated = now;
-      await store.set({ vault: await seal(v.key, v.salt, v.iter, v.data) });
+      const saved = await withVaultLock(async () => {
+        const v = await openVault();
+        if (!v) return { ok: false, locked: true };
+        const now = Date.now();
+        const known = findExisting(v.data, cap);
+        let keyName: string;
+        if (known) {
+          known.password = cap.password;
+          if (cap.username && !known.username) known.username = cap.username;
+          known.updated = now;
+          keyName = known.keyName;
+        } else {
+          keyName = String(msg.voiceKey || '').trim() || suggestKey(v.data, cap.base);
+          if (!core(keyName).length) return { ok: false, error: 'Use a real word as the voice key, like “insta”.' };
+          const clash = voiceKeyClash(v.data.entries, [keyName]);
+          if (clash) return { ok: false, error: `“${keyName}” is already used for ${clash.entry.service}. Pick another.` };
+          const { base, username, password } = cap;
+          v.data.entries.push({ id: uid(), service: siteName(base), keyName, aliases: [], sites: [base], username, password, notes: '', created: now, updated: now }); // prettier-ignore
+        }
+        v.data.updated = now;
+        await store.set({ vault: await seal(v.key, v.salt, v.iter, v.data) });
+        return { ok: true, keyName, updated: !!known };
+      });
+      if (!saved.ok) return saved;
       await forget();
       runSync();
-      return { ok: true, keyName, updated: !!known };
+      return saved;
     }
     case 'cap-dismiss': {
       if (cap) await forget();

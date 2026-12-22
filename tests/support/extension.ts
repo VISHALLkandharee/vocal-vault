@@ -53,6 +53,8 @@ function fakeChrome() {
 export async function installExtension(context: BrowserContext, origin: string) {
   const areas: Record<string, Store> = { local: {}, session: {} };
   const opened: string[] = [];
+  /** Runs before the extension stores something, to make that slow. */
+  const hooks: { beforeSet?: (v: Store) => Promise<void> | void } = {};
   let background: Page | undefined;
   /** The website the popup is opened on. */
   let site: { page: Page; url: string } | undefined;
@@ -61,7 +63,10 @@ export async function installExtension(context: BrowserContext, origin: string) 
 
   const ops: Record<string, (...a: any[]) => unknown> = {
     get: (area: string, keys: string[]) => Object.fromEntries(keys.filter((k) => k in areas[area]!).map((k) => [k, areas[area]![k]])),
-    set: (area: string, v: Store) => void Object.assign(areas[area]!, v),
+    set: async (area: string, v: Store) => {
+      await hooks.beforeSet?.(v);
+      Object.assign(areas[area]!, v);
+    },
     remove: (area: string, keys: string[]) => keys.forEach((k) => delete areas[area]![k]),
     message: (m: unknown, fromPage: boolean) => (background ? deliver(m, fromPage && site ? { id: 1, url: site.url } : undefined) : undefined),
     activeTab: () => (site ? [{ id: 1, url: site.url }] : []),
@@ -72,6 +77,7 @@ export async function installExtension(context: BrowserContext, origin: string) 
   await context.addInitScript(fakeChrome);
   return {
     areas,
+    hooks,
     opened,
     async startBackground() {
       background = await context.newPage();

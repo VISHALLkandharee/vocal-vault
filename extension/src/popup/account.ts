@@ -1,6 +1,6 @@
 // Settings → Account & sync.
 import { ago, cloud, codeOf, connect, errMsg, isEmail, merge, openWithKey, openWithPassword, same, seal, SITE, type Connected, type OpenVault } from '@core';
-import { memory, store } from '../storage';
+import { memory, store, withVaultLock } from '../storage';
 import { $, busy, isTab, onSubmit, text, toast, view } from './dom';
 import { renderLists } from './list';
 import { enterMain } from './start';
@@ -19,21 +19,23 @@ export async function freshAccount() {
 }
 /** `before`: what was open until now. Anything saved from a web page while signing in is included. */
 async function remember(r: Connected, before: OpenVault | null = null) {
-  let { data, blob } = r;
-  const theirs = before && (await openWithKey(await store.get('vault'), before.key).catch(() => null));
-  const all = theirs ? merge(data, theirs) : data;
-  if (!same(all, data)) {
-    data = all;
-    blob = await seal(r.key, r.salt, r.iter, data);
-  }
-  setOpen({ ...r, data });
-  await store.set({ vault: blob, account: r.session, owner: cloud.uidOf(r.session) ?? '' });
+  await withVaultLock(async () => {
+    let { data, blob } = r;
+    const theirs = before && (await openWithKey(await store.get('vault'), before.key).catch(() => null));
+    const all = theirs ? merge(data, theirs) : data;
+    if (!same(all, data)) {
+      data = all;
+      blob = await seal(r.key, r.salt, r.iter, data);
+    }
+    setOpen({ ...r, data });
+    await store.set({ vault: blob, account: r.session, owner: cloud.uidOf(r.session) ?? '' });
+  });
   await store.remove('syncState');
   await saveUnlocked();
 }
 /** Signing out or erasing removes everything from this browser. */
 export async function wipe() {
-  await store.remove('vault', 'fail', 'account', 'syncState', 'owner', 'notice');
+  await withVaultLock(() => store.remove('vault', 'fail', 'account', 'syncState', 'owner', 'notice'));
   await dropKept();
   await memory.remove('sess');
   clearOpen();

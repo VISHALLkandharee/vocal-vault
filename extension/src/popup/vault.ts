@@ -1,7 +1,7 @@
 // Saving, locking and syncing from the popup.
-import { b64, exportKey, foldIn, importKey, keepAside, merge, openKept, openWithKey, same, seal, type OpenVault } from '@core';
+import { b64, exportKey, foldIn, importKey, keepAside, merge, openKept, openWithKey, same, seal, type OpenVault, type VaultData } from '@core';
 import { send } from '../messages';
-import { memory, store } from '../storage';
+import { memory, store, withVaultLock } from '../storage';
 import { renderAccount } from './account';
 import { $, currentView, setMini, text, toast, view } from './dom';
 import { renderLists } from './list';
@@ -46,7 +46,7 @@ export async function addKept(password?: string): Promise<{ left: number; found:
     S.vault = foldIn(S.vault!, data);
     await persist();
     const done = new Set(opened.map((b) => b.ct));
-    await store.set({ kept: ((await store.get('kept')) ?? []).filter((b) => !done.has(b.ct)) });
+    await withVaultLock(async () => store.set({ kept: ((await store.get('kept')) ?? []).filter((b) => !done.has(b.ct)) }));
     await memory.remove('held');
   }
   return { left: ((await store.get('kept')) ?? []).length, found: !!data, changed };
@@ -65,28 +65,32 @@ export async function dropKept() {
 export async function persist(rekeyed = false, before?: OpenVault) {
   const open = getOpen();
   if (!open) return;
-  if (!rekeyed) {
+  await withVaultLock(async () => {
+    // while waiting for its turn, this window may have been locked (still save the edit) or edited again (save that too)
+    const isOpen = () => S.key === open.key;
+    let data = isOpen() ? S.vault! : open.data;
     const stored = await store.get('vault');
-    if (stored) {
-      let theirs;
+    if (!rekeyed && !stored && !isOpen()) return; // erased meanwhile
+    let theirs: VaultData | null = null;
+    if (!rekeyed && stored) {
       try {
         theirs = await openWithKey(stored, open.key);
       } catch {
-        await store.set({ kept: await keepAside((await store.get('kept')) ?? [], open) });
+        await store.set({ kept: await keepAside((await store.get('kept')) ?? [], { ...open, data }) });
         await memory.set({ held: { k: await exportKey(open.key), salt: b64(open.salt), last: Date.now() } });
         await lock();
         toast('Your master password was changed on another device. Unlock with the new one.', 5000);
         throw new Error('vault_changed');
       }
-      S.vault = open.data = foldIn(open.data, theirs);
+    } else if (rekeyed && before) {
+      theirs = await openWithKey(stored, before.key).catch(() => null);
     }
-  }
-  if (rekeyed && before) {
-    const theirs = await openWithKey(await store.get('vault'), before.key).catch(() => null);
-    if (theirs) S.vault = open.data = foldIn(open.data, theirs);
-  }
-  open.data.updated = Date.now();
-  await store.set({ vault: await seal(open.key, open.salt, open.iter, open.data) });
+    if (isOpen()) data = S.vault!;
+    if (theirs) data = foldIn(data, theirs);
+    if (isOpen()) S.vault = data;
+    data.updated = Date.now();
+    await store.set({ vault: await seal(open.key, open.salt, open.iter, data) });
+  });
   requestSync();
 }
 

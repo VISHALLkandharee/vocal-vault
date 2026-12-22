@@ -36,8 +36,13 @@ export async function serve(mounts: Record<string, string>) {
   return { url: `http://localhost:${(server.address() as AddressInfo).port}`, mounts, close: () => server.close() };
 }
 
+/** Nothing but localhost is reachable: a request that escapes the test backend (say, while a page closes) must never get to the real server. */
 export const launch = () =>
-  chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: process.env.CHROMIUM_PATH ? ['--no-sandbox', '--headless=shell'] : [] });
+  chromium.launch({
+    proxy: { server: 'http://127.0.0.1:9', bypass: 'localhost' },
+    executablePath: process.env.CHROMIUM_PATH || undefined,
+    args: process.env.CHROMIUM_PATH ? ['--no-sandbox', '--headless=shell'] : [],
+  });
 
 /** Sends the page's Supabase calls to the test backend. */
 export async function connectBackend(context: BrowserContext, be: Backend) {

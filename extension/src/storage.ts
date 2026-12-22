@@ -61,3 +61,9 @@ function area<T extends object>(get: () => chrome.storage.StorageArea) {
 }
 export const store = area<Local>(() => chrome.storage.local);
 export const memory = area<InMemory>(() => chrome.storage.session);
+
+/**
+ * Every read-then-write of the stored vault goes through this, so the popup, other extension pages and the background
+ * worker take turns and never overwrite each other. Not reentrant: don't nest it.
+ */
+export const withVaultLock = <T>(fn: () => Promise<T>): Promise<T> => navigator.locks.request('vv.store', fn) as Promise<T>;
