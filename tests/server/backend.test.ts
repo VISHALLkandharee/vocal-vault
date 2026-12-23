@@ -102,6 +102,24 @@ describe('account deletion', () => {
     expect(be.paddle.subscriptions.get('sub_1')!.scheduled_change).toBeNull();
     expect((await cloud.status(sess))!.delete_after).toBeNull();
   });
+  it('leaves the plan cancelled when the person had cancelled it before scheduling the deletion', async () => {
+    await apply('sub_1', 'active', '2026-12-01');
+    be.paddle.subscriptions.set('sub_1', { status: 'active', scheduled_change: { action: 'cancel' } }); // in Manage subscription
+    await cloud.scheduleDelete(sess);
+    expect(await cloud.cancelDelete(sess)).toMatchObject({ renewal: false });
+    expect(be.paddle.subscriptions.get('sub_1')!.scheduled_change).toEqual({ action: 'cancel' });
+    expect((await cloud.status(sess))!.delete_after).toBeNull();
+  });
+  it('remembers nothing from an earlier deletion: cancelling the plan later still counts', async () => {
+    await apply('sub_1', 'active', '2026-12-01');
+    be.paddle.subscriptions.set('sub_1', { status: 'active', scheduled_change: null });
+    await cloud.scheduleDelete(sess);
+    await cloud.cancelDelete(sess);
+    be.paddle.subscriptions.get('sub_1')!.scheduled_change = { action: 'cancel' };
+    await cloud.scheduleDelete(sess);
+    expect(await cloud.cancelDelete(sess)).toMatchObject({ renewal: false });
+    expect(be.paddle.subscriptions.get('sub_1')!.scheduled_change).toEqual({ action: 'cancel' });
+  });
   it('schedules nothing if the subscription can’t be stopped', async () => {
     await apply('sub_1', 'active', '2026-12-01');
     be.paddle.subscriptions.set('sub_1', { status: 'active', scheduled_change: null });

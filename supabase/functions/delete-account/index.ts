@@ -1,6 +1,7 @@
 // Vocal Vault: account deletion with a 7-day grace period.
 //   POST {action:"schedule"} -> marks the account for deletion in 7 days and stops the Paddle plan from renewing.
-//   POST {action:"cancel"}   -> clears the schedule and turns renewal back on.
+//   POST {action:"cancel"}   -> clears the schedule, and turns renewal back on only if scheduling the deletion had stopped it.
+//        Someone who had cancelled their plan themselves must not be charged again.
 // A pg_cron job (public.purge_deleted_accounts, hourly) deletes accounts whose date has passed;
 // their profile and vault rows go with them (ON DELETE CASCADE).
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
@@ -37,6 +38,15 @@ async function cancelSub(id: string, when: "next_billing_period" | "immediately"
   if (g.ok && (s?.status === "canceled" || s?.scheduled_change?.action === "cancel")) return null;
   console.error("cancel failed", when, c.status, JSON.stringify(c.j)?.slice(0, 300));
   return "paddle_error";
+}
+
+// Is the plan already set to end? null = Paddle couldn't tell.
+async function isEnding(id: string): Promise<boolean | null> {
+  const g = await paddle(subPath(id));
+  if (g.status === 404) return false;
+  if (!g.ok) { console.error("get sub failed", g.status); return null; }
+  const s = g.j?.data;
+  return s?.status === "canceled" || s?.scheduled_change?.action === "cancel";
 }
 
 // Removes a scheduled cancel so the plan renews again. Returns true if renewal is on (or nothing needed undoing).
@@ -80,7 +90,7 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
   const action = body?.action === "cancel" ? "cancel" : "schedule";
 
-  const { data: p, error: pErr } = await admin.from("profiles").select("paddle_subscription_id, subscription_status, delete_after").eq("id", uid).maybeSingle();
+  const { data: p, error: pErr } = await admin.from("profiles").select("paddle_subscription_id, subscription_status, delete_after, deletion_stopped_renewal").eq("id", uid).maybeSingle();
   if (pErr) { console.error("profile read failed", pErr.message); return reply({ error: "server" }, 500); }
   if (!p) return reply({ error: "account_gone" }, 410);
   const subId = p.paddle_subscription_id as string | null;
@@ -88,9 +98,13 @@ Deno.serve(async (req) => {
 
   if (action === "cancel") {
     if (!p.delete_after) return reply({ ok: true, scheduled: false, renewal: null });
-    const { error } = await admin.from("profiles").update({ delete_after: null }).eq("id", uid);
+    const { error } = await admin.from("profiles").update({ delete_after: null, deletion_stopped_renewal: false }).eq("id", uid);
     if (error) { console.error("unschedule failed", error.message); return reply({ error: "server" }, 500); }
-    const renewal = subId && RENEWING.has(status) ? await resumeRenewal(subId) : null;
+    let renewal: boolean | null = null; // false = the plan is still set to end
+    if (subId && RENEWING.has(status)) {
+      if (p.deletion_stopped_renewal) renewal = await resumeRenewal(subId);
+      else if (PADDLE_KEY && (await isEnding(subId))) renewal = false;
+    }
     return reply({ ok: true, scheduled: false, renewal });
   }
 
@@ -99,16 +113,20 @@ Deno.serve(async (req) => {
   let renewalStopped: boolean | null = null;
   if (subId && (RENEWING.has(status) || STOP_NOW.has(status))) {
     const now = STOP_NOW.has(status);
-    const err = await cancelSub(subId, now ? "immediately" : "next_billing_period");
-    if (err) return reply({ error: err }, err === "billing_not_configured" ? 503 : 502); // nothing scheduled
-    renewalStopped = true;
+    const ending = !now && PADDLE_KEY ? await isEnding(subId) : false;
+    if (ending === null) return reply({ error: "paddle_error" }, 502); // nothing scheduled
+    if (!ending) {
+      const err = await cancelSub(subId, now ? "immediately" : "next_billing_period");
+      if (err) return reply({ error: err }, err === "billing_not_configured" ? 503 : 502); // nothing scheduled
+      renewalStopped = true;
+    }
     if (now) {
       const t = new Date().toISOString();
       await admin.from("profiles").update({ subscription_status: "canceled", plan: "free", pro_until: t, paddle_event_at: t }).eq("id", uid);
     }
   }
   const deleteAfter = new Date(Date.now() + GRACE_DAYS * 864e5).toISOString();
-  const { error } = await admin.from("profiles").update({ delete_after: deleteAfter }).eq("id", uid);
+  const { error } = await admin.from("profiles").update({ delete_after: deleteAfter, deletion_stopped_renewal: renewalStopped === true }).eq("id", uid);
   if (error) { console.error("schedule failed", error.message); return reply({ error: "server" }, 500); }
   return reply({ ok: true, scheduled: true, delete_after: deleteAfter, renewal_stopped: renewalStopped });
 });
