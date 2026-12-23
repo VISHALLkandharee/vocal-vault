@@ -179,11 +179,17 @@ export const upgradeUrl = (sess: Session, plan: 'yearly' | 'monthly' = 'yearly',
   `${base}/upgrade.html#uid=${encodeURIComponent(uidOf(sess) || '')}&email=${encodeURIComponent(sess.email)}&plan=${plan}`;
 export const portalUrl = async (sess: Session) => (await post<{ url: string }>('/functions/v1/billing-portal', {}, sess.access)).url;
 
+/** "Jan 19", with the year when it isn't this one. */
+const shortDay = (d: Date) =>
+  d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+
 export function describePlan(s: AccountStatus | null) {
   if (!s) return { label: 'Unknown', active: false, upgrade: false, manage: false };
   const extra = { upgrade: !(s.plan === 'pro' && s.sync), manage: !!s.has_subscription };
-  if (s.plan === 'pro' && s.sync)
-    return { label: s.subscription_status === 'past_due' ? 'Pro · payment problem, please update your card' : 'Pro', active: true, ...extra };
+  if (s.plan === 'pro' && s.sync) {
+    const ends = s.plan_ends_at ? `Pro, ends ${shortDay(new Date(s.plan_ends_at))}` : 'Pro';
+    return { label: s.subscription_status === 'past_due' ? 'Pro · payment problem, please update your card' : ends, active: true, ...extra };
+  }
   if (s.plan === 'trial' && s.sync) {
     const days = Math.max(0, Math.ceil((Date.parse(s.trial_ends_at) - Date.now()) / 864e5));
     return { label: `Free trial · ${days} day${days === 1 ? '' : 's'} left`, active: true, ...extra };

@@ -82,7 +82,7 @@ describe.each(SIZES)('%s', (_name, width, height) => {
   });
 
   it.concurrent('app', async ({ expect }) => {
-    const { context } = await open();
+    const { context, be } = await open();
     const page = await context.newPage();
     const problems = watch(page);
     const look = async (name: string) => void problems.push(...(await inspect(page, 'app-' + name)));
@@ -121,6 +121,11 @@ describe.each(SIZES)('%s', (_name, width, height) => {
     await me.createAccount('a.long.email.address.for.testing@example-company.com', PW);
     await page.click('#bSettings');
     await look('settings-account');
+    await page.click('#bSetClose');
+    await be.db.query("update public.profiles set plan = 'pro', subscription_status = 'active', paddle_subscription_id = 'sub_1', pro_until = now() + interval '30 days', plan_ends_at = '2030-01-19T12:00:00Z'"); // prettier-ignore
+    await page.click('#bSettings');
+    await page.locator('#aPlan', { hasText: 'Pro, ends' }).waitFor();
+    await look('settings-pro-ending');
     await page.click('#bDelAcct');
     await look('delete-account');
     await page.click('#bDelCancel');

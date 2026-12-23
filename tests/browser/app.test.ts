@@ -336,6 +336,22 @@ describe('everyday use', () => {
     expect(await me.names()).toEqual(['Bank']);
   });
 
+  it('says when a cancelled Pro plan ends, and updates when you come back from Manage subscription', async () => {
+    const me = steps(page);
+    await me.createVault(PW);
+    await me.createAccount('me@example.com', PW);
+    const plan = (endsAt: string | null) =>
+      be.db.query("update public.profiles set plan = 'pro', subscription_status = 'active', paddle_subscription_id = 'sub_1', pro_until = now() + interval '30 days', plan_ends_at = $1", [endsAt]); // prettier-ignore
+    await plan(null);
+    await page.click('#bSettings');
+    await page.locator('#aPlan', { hasText: /^Pro$/ }).waitFor();
+    await plan('2030-01-19T12:00:00Z');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.locator('#aPlan', { hasText: 'Pro, ends Jan 19, 2030' }).waitFor();
+    expect(await page.isVisible('#bManage')).toBe(true);
+    expect(await page.isVisible('#bUpgrade')).toBe(false);
+  });
+
   it('signs out cleanly and signs back in; delete account asks for the word and the password', async () => {
     const me = steps(page);
     await me.createVault(PW);

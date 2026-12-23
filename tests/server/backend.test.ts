@@ -87,6 +87,55 @@ describe('subscriptions', () => {
   });
 });
 
+describe('a cancelled plan', () => {
+  const label = async () => cloud.describePlan(await cloud.status(sess)).label;
+  /** Puts a Paddle event through the webhook's own code and into the database. */
+  async function paddleSays(at: number, data: object) {
+    const { toUpdate } = (await webhook()) as { toUpdate(event: unknown): Record<string, unknown> };
+    const u = toUpdate({
+      event_type: 'subscription.updated',
+      occurred_at: new Date(at).toISOString(),
+      data: { id: 'sub_1', status: 'active', customer_id: 'ctm_1', custom_data: { user_id: uid() }, ...data },
+    });
+    const args = Object.keys(u).map((name, i) => `${name} => $${i + 1}`);
+    await be.db.query(`select public.apply_subscription(${args.join(', ')})`, Object.values(u));
+  }
+  const now = Date.now();
+  const ends = new Date(now + 27 * 864e5);
+  const otherYear = ends.getFullYear() !== new Date().getFullYear();
+  const shown = `Pro, ends ${ends.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: otherYear ? 'numeric' : undefined })}`;
+  const period = { current_billing_period: { ends_at: ends.toISOString() } };
+  const cancelled = { ...period, scheduled_change: { action: 'cancel', effective_at: ends.toISOString() } };
+
+  it('says when it ends, and stops saying so when renewal is turned back on', async () => {
+    await paddleSays(now, { ...period, scheduled_change: null });
+    expect(await label()).toBe('Pro');
+    await paddleSays(now + 1000, cancelled);
+    expect(await cloud.status(sess)).toMatchObject({ plan: 'pro', sync: true });
+    expect(await label()).toBe(shown);
+    await paddleSays(now + 2000, { ...period, scheduled_change: null });
+    expect(await label()).toBe('Pro');
+  });
+  it('shows no end date for other planned changes, nor once the plan is over', async () => {
+    await paddleSays(now, { ...period, scheduled_change: { action: 'pause', effective_at: ends.toISOString() } });
+    expect(await label()).toBe('Pro');
+    await paddleSays(now + 1000, cancelled);
+    await paddleSays(now + 2000, { status: 'canceled', scheduled_change: null });
+    expect((await profile())!.plan_ends_at).toBeNull();
+    expect(await label()).toBe('Free trial · 14 days left');
+  });
+  it('still puts a payment problem first', async () => {
+    await paddleSays(now, { ...cancelled, status: 'past_due' });
+    expect(await label()).toMatch(/payment problem/);
+  });
+  it('works with the older webhook, and with a server that doesn’t send the date yet', async () => {
+    await apply('sub_1', 'active', '2026-12-01'); // six arguments, as the older webhook sends
+    const { plan_ends_at, ...older } = (await cloud.status(sess))!;
+    expect(plan_ends_at).toBeNull();
+    expect(cloud.describePlan(older).label).toBe('Pro');
+  });
+});
+
 describe('account deletion', () => {
   const purge = async (key?: string) => {
     key ??= (await be.one<{ secret: string }>("select secret from vault.secrets where name = 'vv_purge_key'"))!.secret;

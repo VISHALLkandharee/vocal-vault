@@ -19,3 +19,7 @@ Someone who can't read the email address on their account can't recover it, even
 ## Not covered by the tests
 
 The tests use stand-ins for Chrome's extension API, speech recognition, Supabase's hosting and Paddle. Before a big release, try by hand: load the extension in Chrome, use the microphone, sign in, and open the checkout. Safari and Firefox are not tested.
+
+## The plan's end date needs the server first
+
+"Pro, ends Jan 19" comes from `profiles.plan_ends_at`. Apply the migration `plan_ends_at`, then deploy the `paddle-webhook` function, then publish the website. Each step works with the older version of the others; until all three are done the app just says "Pro". A plan cancelled before that shows its date after Paddle's next event for it.

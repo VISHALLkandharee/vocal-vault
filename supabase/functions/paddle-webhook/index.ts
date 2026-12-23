@@ -45,6 +45,8 @@ export function toUpdate(evt: any) {
     p_status: String(d.status ?? ""),
     p_period_end: d.current_billing_period?.ends_at ?? null,
     p_occurred: evt.occurred_at ?? new Date().toISOString(),
+    // set once a cancellation is planned for the end of the paid period; gone again when that is undone
+    p_ends_at: d.scheduled_change?.action === "cancel" ? (d.scheduled_change.effective_at ?? d.current_billing_period?.ends_at ?? null) : null,
   };
 }
 

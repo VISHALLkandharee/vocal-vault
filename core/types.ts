@@ -56,6 +56,8 @@ export interface AccountStatus {
   sync: boolean;
   subscription_status: string | null;
   has_subscription: boolean;
+  /** When a cancelled plan ends; null while it renews. Missing until the server has been updated. */
+  plan_ends_at?: string | null;
   delete_after: string | null;
   vault_version: number | null;
   vault_updated_at: string | null;
