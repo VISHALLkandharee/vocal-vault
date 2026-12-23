@@ -304,6 +304,38 @@ describe('everyday use', () => {
     expect(await me.names()).toEqual(['Bank']);
   });
 
+  it('changes the master password once when the button is pressed twice', async () => {
+    const me = steps(page);
+    const NEW = 'another phrase 22';
+    await me.createVault(PW);
+    await me.add('Bank');
+    await me.createAccount('twice@example.com', PW);
+    await page.click('#bSettings');
+    await page.click('summary:has-text("Change master password")');
+    await page.fill('#cOld', PW);
+    await page.fill('#cNew', NEW);
+    await page.fill('#cNew2', NEW);
+    let saves = 0;
+    be.hooks.before = async (path) => {
+      if (path.includes('save_vault')) saves++;
+      await new Promise((r) => setTimeout(r, 300)); // a real network
+      return undefined;
+    };
+    await page.evaluate(() => {
+      const b = document.querySelector<HTMLButtonElement>('#fChange button')!;
+      b.click();
+      b.click();
+    });
+    await page.waitForFunction(() => /password changed/.test(document.querySelector('#toast')!.textContent!), null, { timeout: 20_000 });
+    expect(saves).toBe(1);
+    const session = await cloud.signIn('twice@example.com', await cloud.authHash(NEW, 'twice@example.com'));
+    expect((await openWithPassword((await cloud.getVault(session))!.blob, NEW)).data.entries).toHaveLength(1);
+    await page.click('#bSetClose');
+    await page.click('#bLock');
+    await me.unlock(NEW);
+    expect(await me.names()).toEqual(['Bank']);
+  });
+
   it('signs out cleanly and signs back in; delete account asks for the word and the password', async () => {
     const me = steps(page);
     await me.createVault(PW);

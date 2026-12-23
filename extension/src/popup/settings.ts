@@ -64,42 +64,44 @@ async function keepRecovery(sess: Session, old: OpenVault, next: { key: CryptoKe
   const r = await cloud.getRecovery(sess);
   if (r?.salt === b64(old.salt)) await cloud.setRecovery(sess, await rewrapRecovery(r, old.key, next.key, next.salt));
 }
-onSubmit('fChange', async () => {
-  const password = $('cNew').value;
-  if (masterTooWeak(password)) return text('cErr', 'New password is too weak (10+ characters, mix it up).');
-  if (password !== $('cNew2').value) return text('cErr', 'New passwords don’t match.');
-  let onDisk;
-  try {
-    onDisk = await openWithPassword(await store.get('vault'), $('cOld').value);
-  } catch {
-    return text('cErr', 'Current master password is wrong.');
-  }
-  const old = getOpen();
-  if (!old) return;
-  if (b64(onDisk.salt) === b64(old.salt)) old.data = foldIn(old.data, onDisk.data); // logins saved from a page meanwhile
-  const salt = newSalt();
-  const next = { key: await deriveKey(password, salt, ITER), salt, iter: ITER };
-  let data = old.data;
-  const linked = !!(await store.get('account'));
-  if (linked) {
+onSubmit('fChange', () =>
+  busy($('cBtn'), 'Changing…', async () => {
+    const password = $('cNew').value;
+    if (masterTooWeak(password)) return text('cErr', 'New password is too weak (10+ characters, mix it up).');
+    if (password !== $('cNew2').value) return text('cErr', 'New passwords don’t match.');
+    let onDisk;
     try {
-      const sess = (await freshAccount())!;
-      data = await changeAccountPassword(sess, old, { ...next, password }, cloud.setPassword);
-      await keepRecovery(sess, old, { key: next.key, salt: b64(salt) }).catch(() => {});
-    } catch (e) {
-      return text(
-        'cErr',
-        codeOf(e) === 'plan_required' ? 'Sync is paused, so the password can’t be changed on your account. Sign out first, or upgrade.' : errMsg(e),
-      );
+      onDisk = await openWithPassword(await store.get('vault'), $('cOld').value);
+    } catch {
+      return text('cErr', 'Current master password is wrong.');
     }
-  }
-  setOpen({ ...next, data });
-  await persist(true, old);
-  await saveUnlocked();
-  for (const id of ['cOld', 'cNew', 'cNew2'] as const) $(id).value = '';
-  text('cErr', '');
-  toast(linked ? 'Master password changed on all devices' : 'Master password changed — download a fresh backup');
-});
+    const old = getOpen();
+    if (!old) return;
+    if (b64(onDisk.salt) === b64(old.salt)) old.data = foldIn(old.data, onDisk.data); // logins saved from a page meanwhile
+    const salt = newSalt();
+    const next = { key: await deriveKey(password, salt, ITER), salt, iter: ITER };
+    let data = old.data;
+    const linked = !!(await store.get('account'));
+    if (linked) {
+      try {
+        const sess = (await freshAccount())!;
+        data = await changeAccountPassword(sess, old, { ...next, password }, cloud.setPassword);
+        await keepRecovery(sess, old, { key: next.key, salt: b64(salt) }).catch(() => {});
+      } catch (e) {
+        return text(
+          'cErr',
+          codeOf(e) === 'plan_required' ? 'Sync is paused, so the password can’t be changed on your account. Sign out first, or upgrade.' : errMsg(e),
+        );
+      }
+    }
+    setOpen({ ...next, data });
+    await persist(true, old);
+    await saveUnlocked();
+    for (const id of ['cOld', 'cNew', 'cNew2'] as const) $(id).value = '';
+    text('cErr', '');
+    toast(linked ? 'Master password changed on all devices' : 'Master password changed — download a fresh backup');
+  }),
+);
 
 /* ---------- backups ---------- */
 function pickFile(): Promise<File | null> {

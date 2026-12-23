@@ -8,9 +8,16 @@ export const text = (id: keyof ElementIds, value: string) => ($(id).textContent 
 
 /** Runs a submit handler without the browser's own form submit. */
 export function onSubmit(id: 'fKept' | 'fUnlock' | 'fSetup' | 'fSetupIn' | 'fEntry' | 'fCmd' | 'fChange' | 'fDel' | 'fRecover', fn: () => unknown) {
-  $(id).addEventListener('submit', (ev) => {
+  let running = false;
+  $(id).addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    fn();
+    if (running) return; // pressed again while the first press is still working
+    running = true;
+    try {
+      await fn();
+    } finally {
+      running = false;
+    }
   });
 }
 

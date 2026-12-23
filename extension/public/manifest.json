@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Vocal Vault — Voice Password Manager",
   "short_name": "Vocal Vault",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Say a key name, you're logged in. Voice password manager with end-to-end encrypted sync.",
   "minimum_chrome_version": "116",
   "icons": {

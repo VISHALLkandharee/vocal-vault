@@ -104,6 +104,7 @@ export interface ElementIds {
   cNew: HTMLInputElement;
   cNew2: HTMLInputElement;
   cErr: HTMLElement;
+  cBtn: HTMLButtonElement;
   recBox: HTMLDetailsElement;
   recStatus: HTMLElement;
   bRecNew: HTMLButtonElement;

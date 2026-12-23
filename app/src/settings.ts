@@ -61,40 +61,42 @@ for (const d of document.querySelectorAll('dialog')) {
 }
 
 /* ---------- change master password ---------- */
-onSubmit('fChange', async () => {
-  const password = $('cNew').value;
-  if (masterTooWeak(password)) return text('cErr', 'New password is too weak (10+ characters, mix it up).');
-  if (password !== $('cNew2').value) return text('cErr', 'New passwords don’t match.');
-  let onDisk;
-  try {
-    onDisk = await openWithPassword(storedVault(), $('cOld').value);
-  } catch {
-    return text('cErr', 'Current master password is wrong.');
-  }
-  const old = getOpen();
-  if (!old) return;
-  if (b64(onDisk.salt) === b64(old.salt)) old.data = S.vault = foldIn(old.data, onDisk.data); // logins saved in another tab
-  const salt = newSalt();
-  const next = { key: await deriveKey(password, salt, ITER), salt, iter: ITER };
-  const acc = getAccount();
-  let data = old.data;
-  if (acc) {
+onSubmit('fChange', () =>
+  busy($('cBtn'), 'Changing…', async () => {
+    const password = $('cNew').value;
+    if (masterTooWeak(password)) return text('cErr', 'New password is too weak (10+ characters, mix it up).');
+    if (password !== $('cNew2').value) return text('cErr', 'New passwords don’t match.');
+    let onDisk;
     try {
-      data = await changeAccountPassword((await freshAccount())!, old, { ...next, password }, cloud.setPassword);
-    } catch (e) {
-      return text(
-        'cErr',
-        codeOf(e) === 'plan_required' ? 'Sync is paused, so the password can’t be changed on your account. Sign out first, or upgrade.' : errMsg(e),
-      );
+      onDisk = await openWithPassword(storedVault(), $('cOld').value);
+    } catch {
+      return text('cErr', 'Current master password is wrong.');
     }
-  }
-  setOpen({ ...next, data });
-  await persist(true, old);
-  await keyChanged(old.key, b64(old.salt));
-  for (const id of ['cOld', 'cNew', 'cNew2'] as const) $(id).value = '';
-  text('cErr', '');
-  toast(acc ? 'Master password changed on all devices' : 'Master password changed. Download a fresh backup.');
-});
+    const old = getOpen();
+    if (!old) return;
+    if (b64(onDisk.salt) === b64(old.salt)) old.data = S.vault = foldIn(old.data, onDisk.data); // logins saved in another tab
+    const salt = newSalt();
+    const next = { key: await deriveKey(password, salt, ITER), salt, iter: ITER };
+    const acc = getAccount();
+    let data = old.data;
+    if (acc) {
+      try {
+        data = await changeAccountPassword((await freshAccount())!, old, { ...next, password }, cloud.setPassword);
+      } catch (e) {
+        return text(
+          'cErr',
+          codeOf(e) === 'plan_required' ? 'Sync is paused, so the password can’t be changed on your account. Sign out first, or upgrade.' : errMsg(e),
+        );
+      }
+    }
+    setOpen({ ...next, data });
+    await persist(true, old);
+    await keyChanged(old.key, b64(old.salt));
+    for (const id of ['cOld', 'cNew', 'cNew2'] as const) $(id).value = '';
+    text('cErr', '');
+    toast(acc ? 'Master password changed on all devices' : 'Master password changed. Download a fresh backup.');
+  }),
+);
 
 /* ---------- backups ---------- */
 function exportBackup() {

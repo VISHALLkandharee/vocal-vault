@@ -46,9 +46,16 @@ export function toast(message: string, ms = 2400) {
 }
 
 export function onSubmit(id: 'fKept' | 'fSetup' | 'fSetupIn' | 'fUnlock' | 'fCmd' | 'fEntry' | 'fChange', fn: () => unknown) {
-  $(id).addEventListener('submit', (ev) => {
+  let running = false;
+  $(id).addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    fn();
+    if (running) return; // pressed again while the first press is still working
+    running = true;
+    try {
+      await fn();
+    } finally {
+      running = false;
+    }
   });
 }
 export async function busy(b: HTMLButtonElement, label: string, fn: () => Promise<unknown>) {

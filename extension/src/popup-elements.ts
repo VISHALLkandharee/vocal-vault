@@ -117,6 +117,7 @@ export interface ElementIds {
   cNew: HTMLInputElement;
   cNew2: HTMLInputElement;
   cErr: HTMLElement;
+  cBtn: HTMLButtonElement;
   wConfirm: HTMLInputElement;
   bWipe: HTMLButtonElement;
   ver: HTMLElement;
